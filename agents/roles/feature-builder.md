@@ -180,3 +180,4 @@ One message in the order above. The coordinator checks the head commit, the stat
 - Don't build multi-agents (conflicting assumptions): https://cognition.com/blog/dont-build-multi-agents
 - Distilled from 118 agent runs and their hand-back reports (2026-11-02 to 2026-12-08).
 - **The whole suite started someone else's program:** a feature's agent ran the full browser suite, whose excluded cases started another program installed on the machine and opened its windows. Rule: run the cases your change adds or touches; the full suite only where the brief says it is safe, and a guard that misses a case gets fixed in the suite, not remembered.
+- **Checked for one system, broke another:** a feature for one system changed a file that two systems compile, was cross-checked only for the one it was for, and the other's CI failed on code that system never uses. Rule: a changed file gets checked for every system that compiles it.
