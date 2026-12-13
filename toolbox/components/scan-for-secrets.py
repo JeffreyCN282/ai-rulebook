@@ -2,7 +2,8 @@
 """scan-for-secrets: find likely secrets and private words before you push. Never prints them.
 
 What it does
-  Reads lines (from files, from every tracked file, or only the lines a diff adds) and reports each
+  Reads lines (from files, from every tracked file, only the lines a diff adds, or every line any
+  commit ever added) and reports each
   line that looks like it holds a secret: an access token of a known shape, a private key block, a
   password inside a URL, a password or key assigned in code, a JSON web token, or a path into a
   person's own user folder. With --words, it also reports any word from your own private list (names,
@@ -23,6 +24,8 @@ What it prints
 Usage
   scan-for-secrets.py --diff origin/main...HEAD        the lines this branch adds (before a push)
   scan-for-secrets.py --git-files --words ~/private-words.txt
+  scan-for-secrets.py --history --words ~/private-words.txt   before a repository's FIRST push: every
+                                                              commit, also what later commits deleted
   scan-for-secrets.py docs/ notes.md --format text
 
 The private words file: one word or phrase per line, matched without regard to case; blank lines
@@ -114,7 +117,7 @@ def main():
                 common.write_record(report)
     # Always one summary line on standard error, in both formats: a clean scan that prints nothing
     # reads like a crash. Standard output stays the findings only, for pipes.
-    print(tally.summary(found, "added" if args.diff else "of text"), file=sys.stderr)
+    print(tally.summary(found, "added" if args.diff or args.history is not None else "of text"), file=sys.stderr)
     return common.NO if found else common.OK
 
 
