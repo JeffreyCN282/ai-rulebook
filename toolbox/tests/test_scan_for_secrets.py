@@ -4,7 +4,7 @@ import os
 import tempfile
 import unittest
 
-from helpers import FakeRun, load_piece, records, run_main
+from helpers import FakeRun, GitRepos, load_piece, records, run_main
 
 piece = load_piece("scan-for-secrets")
 
@@ -76,6 +76,37 @@ class CommandLine(unittest.TestCase):
         code, out, _ = run_main(piece, ["--diff", "main...HEAD"], fake)
         self.assertEqual(code, 1)
         self.assertEqual(records(out), [{"path": "a.py", "line": 6, "kind": "AWS access key id"}])
+
+    def test_history_finds_a_secret_a_later_commit_deleted(self):
+        # The case this option exists for: the tree is clean today, the history is not.
+        repos = GitRepos()
+        here = os.getcwd()
+        try:
+            leaked = repos.commit({"app.cfg": "name = demo\ntoken " + FAKE_GITHUB_TOKEN + "\n"}, "add config")
+            repos.commit({"app.cfg": "name = demo\n"}, "remove the token")
+            os.chdir(repos.checkout)
+            self.assertEqual(run_main(piece, ["--git-files"])[0], 0, "today's files are clean")
+            code, out, err = run_main(piece, ["--history"])
+            self.assertEqual(code, 1)
+            self.assertEqual(records(out), [{"path": leaked[:12] + ":app.cfg", "line": 2, "kind": "GitHub token"}])
+            self.assertNotIn(FAKE_GITHUB_TOKEN, out + err)
+            self.assertIn("added", err)
+        finally:
+            os.chdir(here)
+            repos.cleanup()
+
+    def test_history_reads_one_log_stream_and_refuses_options_as_revisions(self):
+        log = ("commit " + "a" * 40 + "\n\ndiff --git a/x.txt b/x.txt\n--- /dev/null\n+++ b/x.txt\n@@ -0,0 +1,2 @@\n"
+               "+fine\n+" + FAKE_AWS_KEY + "\n")
+        fake = FakeRun({("git", "log"): log})
+        code, out, _ = run_main(piece, ["--history", "main"], fake)
+        self.assertEqual(records(out), [{"path": "a" * 12 + ":x.txt", "line": 2, "kind": "AWS access key id"}])
+        self.assertTrue(fake.called("git", "log", "-p"))
+        # An option where a revision belongs never reaches git log (the command line or the guard refuses it).
+        fake = FakeRun({("git", "log"): log})
+        code, _, _ = run_main(piece, ["--history", "--output=/tmp/x"], fake)
+        self.assertNotEqual(code, 0)
+        self.assertFalse(fake.called("git", "log"))
 
     def test_needs_exactly_one_input(self):
         code, _, err = run_main(piece, [])

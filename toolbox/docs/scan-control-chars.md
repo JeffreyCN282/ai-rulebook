@@ -19,6 +19,7 @@ before they are used or pushed.
 ```text
 python toolbox/components/scan-control-chars.py --diff RANGE    [--format jsonl|text]
 python toolbox/components/scan-control-chars.py --git-files     [--format jsonl|text]
+python toolbox/components/scan-control-chars.py --history [REV...] [--format jsonl|text]
 python toolbox/components/scan-control-chars.py PATH [PATH ...] [--format jsonl|text]
 ```
 
@@ -26,6 +27,7 @@ python toolbox/components/scan-control-chars.py PATH [PATH ...] [--format jsonl|
 |---|---|
 | `--diff RANGE` | Only the lines a diff adds. Before a push: `origin/main...HEAD`. |
 | `--git-files` | Every file git tracks in the current folder. |
+| `--history [REV ...]` | Every line any commit ever added (all branches and tags by default), as `<commit>:<path>`. |
 | `PATH ...` | These files, and every file inside these folders (`.git` skipped). |
 | `--format` | `jsonl` (default): `{"path", "line", "column", "kind", "code"}`. `text`: `path:line:column: kind U+XXXX`. |
 
@@ -65,7 +67,7 @@ nothing found (12 file(s), 2140 line(s) of text scanned)
 ## What it touches
 
 - Reads: the files you name, or `git ls-files` and the files it lists, or `git diff`.
-- Changes: nothing. Calls: `git` (only with `--git-files` or `--diff`). No network.
+- Changes: nothing. Calls: `git` (only with `--git-files`, `--diff` or `--history`). No network.
 - It prints the code point, never the surrounding text.
 
 ## Exit codes

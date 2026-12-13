@@ -19,6 +19,7 @@ kind. The value itself is never printed, shortened, masked or hashed.
 ```text
 python toolbox/components/scan-for-secrets.py --diff RANGE      [--words FILE] [--format jsonl|text]
 python toolbox/components/scan-for-secrets.py --git-files       [--words FILE] [--format jsonl|text]
+python toolbox/components/scan-for-secrets.py --history [REV...] [--words FILE] [--format jsonl|text]
 python toolbox/components/scan-for-secrets.py PATH [PATH ...]   [--words FILE] [--format jsonl|text]
 ```
 
@@ -26,11 +27,12 @@ python toolbox/components/scan-for-secrets.py PATH [PATH ...]   [--words FILE] [
 |---|---|
 | `--diff RANGE` | Only the lines a diff adds, numbered as in the new file. Before a push: `origin/main...HEAD`. |
 | `--git-files` | Every file git tracks in the current folder. |
+| `--history [REV ...]` | Every line any commit ever added, reachable from these revisions (all branches and tags when none are given), reported as `<commit>:<path>`. Before a repository's first push, or before making a private one public: a secret that a later commit deleted is still in the history. One `git log -p` stream: thousands of commits in seconds. |
 | `PATH ...` | These files, and every file inside these folders (`.git` skipped). |
 | `--words FILE` | Your private words list: one word or phrase per line, matched without regard to case. Blank lines and `#` lines are skipped. Keep it outside the repository and never commit it. |
 | `--format` | `jsonl` (default): `{"path", "line", "kind"}` per finding. `text`: `path:line: kind`, plus a count on standard error. |
 
-Give exactly one of `--diff`, `--git-files` or paths.
+Give exactly one of `--diff`, `--git-files`, `--history` or paths.
 
 ## What it looks for
 
@@ -85,8 +87,8 @@ nothing found (12 file(s), 2140 line(s) of text scanned)
 
 ## What it touches
 
-- Reads: the files you name, or `git ls-files` and the files it lists, or `git diff`.
-- Changes: nothing. Calls: `git` (only with `--git-files` or `--diff`). No network.
+- Reads: the files you name, or `git ls-files` and the files it lists, or `git diff`, or `git log -p`.
+- Changes: nothing. Calls: `git` (only with `--git-files`, `--diff` or `--history`). No network.
 - Never reads environment variables, and never prints any part of a match.
 
 ## Exit codes
@@ -100,5 +102,7 @@ nothing found (12 file(s), 2140 line(s) of text scanned)
   know must never appear.
 - Binary files are skipped.
 - With `--diff`, a secret that was already in the base is not reported (it is not new). Run
-  `--git-files` once to clean up the past.
+  `--git-files` once to clean up the present, and `--history` once for the past.
+- `--history` leaves merge commits out: a line written only while resolving a merge conflict is not
+  seen. Scan such a merge with `--diff <merge>^1..<merge>`.
 - A secret split across two lines is not found.

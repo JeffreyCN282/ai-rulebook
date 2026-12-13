@@ -81,7 +81,7 @@ def main():
                 common.write_record(report)
     # Always one summary line on standard error, in both formats: a clean scan that prints nothing
     # reads like a crash. Standard output stays the findings only, for pipes.
-    print(tally.summary(found, "added" if args.diff else "of text"), file=sys.stderr)
+    print(tally.summary(found, "added" if args.diff or args.history is not None else "of text"), file=sys.stderr)
     return common.NO if found else common.OK
 
 
