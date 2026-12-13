@@ -118,28 +118,36 @@ def run_loop(args, toolset, messages, transcript, totals, finish=None):
 
 
 def wrap_up(args, messages, transcript, totals, deadline, finish=None):
-    """One last request: no tools offered (or only the finish tool), for a final answer; None if it fails."""
+    """One last request: no tools offered (or only the finish tool), for a final answer; None if it fails.
+
+    With a finish tool, a refused call gets the one more request its refusal promised."""
     step = args.max_steps + 1
     messages.append({"role": "user", "content": finish.wrap_up if finish else prompt.WRAP_UP})
     transcript.write(step, messages[-1])
-    if deadline - time.monotonic() < 1:
-        return None
-    try:
-        answer = provider.ask_model(args, messages, finish.specs if finish else None,
-                                    min(provider.REQUEST_SECONDS, deadline - time.monotonic()))
-        totals.add_usage(answer.get("usage"))
-        message = provider.first_message(answer)
-    except provider.ApiFailed:
-        return None
-    kept = {"role": "assistant", "content": message.get("content")}
-    posts = calls.normalized_calls(message, step, set()) if finish else []
-    if posts:
-        kept["tool_calls"] = posts
-    transcript.write(step, kept)
-    for call in posts:  # only the finish tool was offered: any call is taken as one
-        messages.append({"role": "tool", "tool_call_id": call["id"], "content": finish.take(call, message)})
-        transcript.write(step, messages[-1], tool=finish.name, arguments=call["function"].get("arguments"))
-    return kept["content"]
+    text = None
+    for _ in range(2 if finish else 1):
+        if deadline - time.monotonic() < 1:
+            return text
+        try:
+            answer = provider.ask_model(args, messages, finish.specs if finish else None,
+                                        min(provider.REQUEST_SECONDS, deadline - time.monotonic()))
+            totals.add_usage(answer.get("usage"))
+            message = provider.first_message(answer)
+        except provider.ApiFailed:
+            return text
+        kept = {"role": "assistant", "content": message.get("content")}
+        posts = calls.normalized_calls(message, step, set()) if finish else []
+        if posts:
+            kept["tool_calls"] = posts
+        messages.append(kept)
+        transcript.write(step, kept)
+        text = kept["content"]
+        for call in posts:  # only the finish tool was offered: any call is taken as one
+            messages.append({"role": "tool", "tool_call_id": call["id"], "content": finish.take(call, message)})
+            transcript.write(step, messages[-1], tool=finish.name, arguments=call["function"].get("arguments"))
+        if not posts or finish.over:
+            break
+    return text
 
 
 def show(step, call, result):

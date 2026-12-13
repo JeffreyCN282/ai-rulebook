@@ -230,6 +230,18 @@ class Ending(SwarmCase):
         self.assertEqual([tool["function"]["name"] for tool in last["tools"]], ["post"])
         self.assertIn("used all your steps", last["messages"][-1]["content"])
 
+    def test_a_post_refused_at_the_step_cap_gets_its_one_more_try(self):
+        self.script(tool_calls(("read_file", {"path": "calc.py"})),
+                    post(kind="finding", body="x", **{"from": "coordinator"}), post(kind="finding", body="read it"),
+                    post(kind="finding", body="ok"))
+        code, _, _, board = self.run_swarm(config=self.config(caps={"max_steps": 1}))
+        self.assertEqual(code, 1)
+        self.assertEqual(self.posts(board), [("a", "finding"), ("b", "finding"), ("runner", "decision")])
+        retry = self.server.requests[2]["body"]
+        self.assertEqual([tool["function"]["name"] for tool in retry["tools"]], ["post"])
+        self.assertIn("one more try", retry["messages"][-1]["content"])
+        self.assertEqual(retry["messages"][-2]["role"], "assistant")
+
     def test_the_time_cap_ends_with_a_decision(self):
         self.script(post(kind="finding", body="never asked"))
         case = swarm.Swarm(swarm.parse_args(["--config", self.config(), "--workspace", self.workspace,
