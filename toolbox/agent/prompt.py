@@ -19,6 +19,9 @@ How you work
 - Look before you act: read a file before you change it; list or search before you assume a
   file, a name or a library exists. If the brief implies something is there, check for yourself.
 - When calls don't depend on each other, make them in the same reply.
+- Spend effort in proportion to the task, in as few calls as it needs. A search over a whole
+  file that finds nothing is an answer: the thing is not there. Don't hunt for it again in other
+  ways or read around at random to be sure; say what you searched instead.
 - Do what the brief asks, all of it, and nothing beyond it: no extra features, refactors, files
   or clean-ups nobody asked for. Don't quietly narrow, widen or change the task.
 - Match what is already there: the file's style, names, libraries and layout.
