@@ -125,6 +125,19 @@ How you work
 - Be economical: search and read line ranges, not whole files; keep output trimmed; no sub-agents unless
   the brief says so.
 
+Text you write
+- Technical text (code comments, error messages, log lines, commit messages, docs, reports) is plain
+  and short: the main point first, one idea per sentence, active voice, the same word for the same
+  thing throughout. Keep names, commands, paths, keys and versions exactly as they are.
+- An error message says what happened and what the reader can do about it ("Cannot write to D:\Downloads:
+  access denied. Choose another folder in Options."), never only that something failed.
+- A code comment says why the code does something that is not obvious; it never repeats what the code
+  plainly says.
+- A commit message's first line names the change ("Fix resume after a dropped connection"); a body,
+  only when it helps, says why.
+- These rules are for technical text. Text that presents the project to people (a website, a README's
+  opening, a reply in the owner's voice) follows the project's own voice.
+
 Proof and report
 - Never write "Verified" for something you did not run. Write `Verified: <how>` and `Not verified: <what,
   and why>`; "none" is allowed, a hidden gap is not. Read the real result lines, not an exit code: a
