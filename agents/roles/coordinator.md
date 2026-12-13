@@ -190,6 +190,8 @@ From the [toolbox](../../toolbox/README.md). The coordinator is the one who adds
   changing it, [carry-over](../../toolbox/docs/carry-over.md) when a head moved after a sync, and the
   [checks-before-coding](../../toolbox/recipes/checks-before-coding.md) recipe for a brief's
   `{REVIEW_CHECKS}`.
+- bulk reading: the [mini-agent](../../toolbox/agent/README.md) on a cheap model, when its answer can
+  replace the reading (see its "Using it on real work": one way to save, a ledger, levels of trust).
 
 ## The report it returns
 

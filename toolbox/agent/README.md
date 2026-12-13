@@ -92,6 +92,37 @@ yourself" rules made models try to prove that a missing name was really missing.
 back to or below the first run for three of four models. A change to the rules is measured like a
 change of model.
 
+## Using it on real work
+
+What its first real jobs taught (one project, one day, five runs: two first-pass triages of 16 new bug
+reports, a check of 111 guides against a catalogue, a scan of 29 documentation files for sentences a
+coming change makes wrong, and draft fixes for those sentences):
+
+- **It saves only when its answer replaces the reading.** Checking a short answer with `path:line` for
+  every finding, and opening three or four of those lines, costs the main agent a fraction of reading the
+  files itself: the guides check and the docs scan each spared the main agent about 100,000 tokens, for
+  under two cents. A triage run beside a full triage agent saved nothing: the same reading was done twice.
+  Run it side by side with a strong agent only to measure it, and say that it is a measurement.
+- **Feed its answer forward.** When a strong agent still has to do the job (a triage that replies in
+  public), give it the mini-agent's answer as a start, so it checks the doubtful lines instead of
+  starting from zero.
+- **Tell it what stays true.** Asked which sentences a change makes wrong, it also flagged pages that
+  stayed right (privacy and terms pages: the program still downloads updates the same way). Name what
+  does not change, and the false alarms go.
+- **Tell it what to compare against.** Both triage runs compared each new report only with the other
+  new ones and missed two that matched existing tracker items. Say "match each report against the
+  tracker's items too", and give it those items.
+- **Keep a ledger.** One row per run: the ask, the model, steps, calls, tokens, cost, how many of its
+  answers were right after your check, the main agent's tokens spent checking, and its estimate of the
+  tokens the job would have cost it. "Saved" is then a number, not a feeling, and a run that saved
+  nothing says so.
+- **Give it more trust in steps.** Read-only checks first; then drafts written into a copy
+  (`--allow-write`), which you diff before anything moves; then small fixes with tests (`--allow-cmd`
+  for the test runner); then first-pass reviews of pull requests. Move up a step after about three runs
+  in a row that score 90 % or better after your check.
+- **Nothing it writes goes out unchecked.** Posts, merges and anything in a person's name stay with the
+  main agent or a person.
+
 ## Quick start
 
 A read-only researcher: a rulebook role, fetching public pages, slots from a file.
