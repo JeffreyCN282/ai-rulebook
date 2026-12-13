@@ -169,8 +169,9 @@ python toolbox/agent/agent.py --model MODEL --key-env OPENROUTER_API_KEY --works
 | `--cmd-seconds` | The longest a program may run. Default 60. |
 | `--max-steps` | The most answers to ask the model for. Default 30. |
 | `--max-seconds` | The longest the whole run may take. Default 1800. |
-| `--transcript FILE` | Every message as JSON Lines, in `FILE` inside the workspace; for each tool call also the tool, its arguments and its result's size. It never holds the key. |
+| `--transcript FILE` | Every message as JSON Lines, in `FILE` inside the workspace; for each tool call also the tool, its arguments and its result's size; for each answer its token use and, when the model sent it, its thinking (`reasoning`). It never holds the key. |
 | `--verbose` | One line per tool call on standard error: what the model asked for, and the first line it got back. |
+| `--reasoning` | Ask the model to send its thinking (OpenRouter's `reasoning`). Kept in the transcript only, never sent back to the model. Thinking costs output tokens; models without it ignore the flag. |
 
 ## The tools
 

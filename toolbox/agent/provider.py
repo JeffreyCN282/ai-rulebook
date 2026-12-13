@@ -85,6 +85,8 @@ def ask_model(args, messages, tools, timeout):
     body = {"model": args.model, "messages": messages}
     if tools:
         body["tools"] = tools
+    if getattr(args, "reasoning", False):
+        body["reasoning"] = {"enabled": True}  # models without thinking ignore it at OpenRouter
     request = urllib.request.Request(args.base_url.rstrip("/") + "/chat/completions", method="POST",
                                      data=json.dumps(body).encode("utf-8"),
                                      headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})

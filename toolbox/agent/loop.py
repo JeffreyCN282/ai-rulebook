@@ -65,7 +65,12 @@ def run_loop(args, toolset, messages, transcript, totals):
         if tool_calls:
             kept["tool_calls"] = tool_calls
         messages.append(kept)
-        transcript.write(step, kept)
+        # The record also keeps what the model thought before answering (OpenRouter's `reasoning`,
+        # when the model sends it) and this step's token use; neither goes back to the model.
+        extra = {"usage": answer.get("usage")} if isinstance(answer.get("usage"), dict) else {}
+        if isinstance(message.get("reasoning"), str) and message["reasoning"].strip():
+            extra["reasoning"] = message["reasoning"]
+        transcript.write(step, kept, **extra)
         if not tool_calls:
             text = message.get("content") or ""
             if nudges < NUDGES and prompt.ANNOUNCES.search(text):

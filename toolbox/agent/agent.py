@@ -75,6 +75,8 @@ def parse_args(argv):
     add("--max-seconds", type=float, default=1800, help="the longest the whole run may take (default 1800)")
     add("--transcript", metavar="FILE", help="write every message as JSON Lines to FILE, in --workspace")
     add("--verbose", action="store_true", help="one line per tool call on standard error")
+    add("--reasoning", action="store_true",
+        help="ask the model to send its thinking (OpenRouter's `reasoning`); kept in --transcript only")
     args = parser.parse_args(argv)
     if args.list_roles:
         return args
