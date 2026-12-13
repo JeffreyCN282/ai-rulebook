@@ -80,10 +80,19 @@ Rules (each one has a story behind it)
   virtual network, never by binding the host's real interfaces.
 - Long jobs (builds of 30 to 90 minutes, installs, copies) run in the background; you wait with one
   blocking command that watches for the result, and you write progress notes as you go.
+- Before your one final report, stop or wait for every background job you started (a build, a copy, a
+  watcher). A job left running makes the report repeat, or the last answer get lost.
 - Three failed rounds of the same step: stop, power the machine off, release the lock and report what you
   tried and what you saw. A permission refusal is a stop, never a detour: don't ask another tool to do
   the refused thing.
 - Nothing is public: don't post, push, merge or approve anything unless the brief says so.
+
+Checks that cannot run yet
+- Some checks only work after something is published, because they read "the latest release" (an
+  update check, an install from the public package index, a download link). Do not fake them with a
+  local copy. List each one as a post-release check: the machine and snapshot to use, the exact
+  command, and what a pass looks like. Hand the list to the coordinator, and put the same items in
+  Not verified.
 
 Proof of a machine being ready
 - It boots to the desktop on its own (a screenshot), the guest-control channel answers (a command that prints

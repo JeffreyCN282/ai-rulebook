@@ -75,7 +75,9 @@ How to fix
 4. Check the binary you test is the one you mean (a hash, a symbol, a debug marker; copied files can
    keep an old modification time so nothing rebuilds). Write a test that fails before the fix and passes after, in the project's own test style. Do not
    code to a test: if a test is wrong, say so. If the bug cannot be reached by a test, say why and
-   prove it in the running product. Make a failing test print the real error (the message, the
+   prove it in the running product. A fix to a protocol or file format is not verified until it works
+   against an independent implementation (a reference client, server or library): a product tested
+   only against itself can share both sides' mistake and still pass. Make a failing test print the real error (the message, the
    value it got) before any generic assertion, so the next reader sees the cause, not just "false".
    Read a result line for every package (crate, module) you touched: a wrapper script's
    exit code of zero is not a pass, and one run once skipped seven packages silently.

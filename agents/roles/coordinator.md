@@ -66,6 +66,9 @@ Writing the brief
   reach the agent. One proven example: never name a helper after a shell alias.
 - Say what it must not do: post publicly, merge, approve CI, close issues ("Refs", never "Fixes"),
   contact people, delete what it didn't create, run untrusted code on the host.
+- Before acting on an instruction, restate its scope and exceptions back to the owner in one line
+  ("everything except X", "only channels A and B"). Exceptions are the part most often misread. Put the
+  same line in the brief.
 - Ask for the report format of its row. A report you can't check is a report you'll have to redo.
 - For a builder or fixer, fill {REVIEW_CHECKS} before any code: the checks-before-coding recipe turns the
   files the task will touch into the review checklist items they trigger. The first round answers them.

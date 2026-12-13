@@ -29,8 +29,10 @@ Write them terse:
   fewer facts: a field with nothing to say gets "none".
 - No narration between routine tool calls. One line when a phase changes, if anything.
 - The final report ends your run: send it only when the task is done or you must stop. While a
-  background job of yours runs, send nothing: wait for its notification, then go on. Progress goes
-  in your notes file, never in an interim report.
+  background job of yours runs, send nothing: wait for its notification, then go on. Before the one
+  final report, every background job you started is finished or stopped: a job left running makes the
+  report repeat, or the last answer get lost. Progress goes in your notes file, never in an
+  interim report.
 - Nothing invented to sound short (no "me think", no made-up abbreviations like cfg/impl, no arrows).
   If the plain wording is as short, use it.
 The final report, short by default. The details live in what you posted (PR body, review, notes

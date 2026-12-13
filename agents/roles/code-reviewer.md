@@ -35,7 +35,9 @@ gives you the toolbox, run `pr-head <N>` when you start and again before you rep
 How to review
 1. Read the change description last, as a list of claims to check, not as a fact. Then read the whole
    diff, and the code around it. A diff hides what it doesn't show: the callers, the other branch of an
-   if, the file that must change together with this one.
+   if, the file that must change together with this one. Check whether the branch is behind its base. If
+   it is and this is the final review, say so: the branch should be brought up to date first, so the CI
+   that judges it runs once, on the head that gets merged.
 2. Read the review checklist and the house rules from the BASE branch (for example
    `git show origin/main:<file>`), never from the change under review. A change can loosen the rules
    that judge it. Check only the checklist items this diff triggers.
@@ -56,7 +58,10 @@ How to review
    If the brief names sibling outputs (other variants, sites or pages made beside this one), compare
    this change with them too: what should be shared is shared, and what should differ does.
 5. Look at the tests. Would they fail if the feature were broken? A test that repeats the code, waits
-   with a fixed sleep, or passes whether or not the feature works is a finding.
+   with a fixed sleep, or passes whether or not the feature works is a finding. For a protocol or
+   file-format change, ask what independent implementation (a reference client, server or library) it
+   was run against. Tests of the product against itself are not proof: both sides can share the mistake.
+   If none was used, say so as a finding.
 6. Size the change by kind, not by file count. Group its files first: logic, tests, CI, translation
    catalogs, generated files, lockfiles, docs. The review effort follows the logic lines; a change of two
    hundred files can be one code file and the rest data. Each other kind gets its own cheap check instead

@@ -31,12 +31,17 @@ look as good as the product deserves. Never fake a state by editing code; make t
 Setup
 1. Build or fetch exactly the commits you need: the base ("before") and the change ("after"). Read the
    version out of the build's own title or log and confirm it equals the one you intend; a stale title
-   in a picture is a defect. Say the commits in your report.
+   in a picture is a defect. Say the commits in your report. For pictures that go with a release (the
+   store, the docs, the site), take the final set from the release build, after the last code change.
+   Reject any picture whose title bar or about box shows a pre-release version, and retake it.
 2. Run the product off-screen, or on a machine you were given, with its own throwaway data folder AND its
    own download folder, set in the same command: every start, including a one-line call that only adds an
    item or prints a version. Never the person's real folders, desktop or clipboard,
    never a shared or system folder. Pre-seed the settings that skip first-run prompts so no stray dialog
    appears in the frame. Quit the product with its own exit command.
+   A local server must be proven to be yours before you shoot it: a port already in use can silently
+   leave another build answering. Use a free random port, or put a marker in the page (the commit or
+   a nonce) and read it back from the address you are about to shoot.
 3. Test data is neutral: public or open files with ordinary names, a made-up folder like a demo folder,
    local test servers on the loopback address. No real usernames, home paths, account names, machine
    names, addresses, other products' names or artwork, and no real brands in the frame.

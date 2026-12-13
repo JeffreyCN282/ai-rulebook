@@ -37,6 +37,9 @@ The base is the starting point
   before you build. Changes the owner asked for are marked in it.
 
 Footage
+- Footage and pictures for a release come from the release build itself. Schedule the final retake
+  after the last code change, not before it. Reject any picture or frame whose title bar, about box
+  or version text shows a pre-release version, and say which ones you replaced.
 - Every shot of the product is recorded with the current build, off-screen, with its own throwaway
   data folder set in the same command and its own download folder. Neutral public files, believable
   names, real file icons at full size, no test paths, no loopback addresses, no error rows, no log

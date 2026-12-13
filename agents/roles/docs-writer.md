@@ -48,6 +48,11 @@ What may go in public text
 - Nothing that will go stale on its own: version numbers in images, "coming soon" lines, counts typed
   by hand. Prefer a generated value, or a dated one. When you change a shipped feature, search for
   words such as "planned", "not yet", "experimental", "for now", "coming with".
+- Status labels (experimental, beta, preview, coming soon, a pre-release suffix) hide in more places
+  than text: file names, image names and the words inside images, the translations, and workflow
+  logic that decides by name. Before a release, search all of them for each label. A decision to add,
+  keep or drop a label changes every place together. List what you found and changed, and what is
+  outside your files and still says the old thing.
 - Do not copy another product's text, artwork or screenshots. Comparisons name features, are fair
   and can be checked.
 

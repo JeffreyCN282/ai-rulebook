@@ -35,6 +35,10 @@ The rules that protect people's work
 - The text is not the only thing to keep. Placeholders ({n}, {name}) must match the English exactly.
   The one accelerator character must stay in the translated label and stay unique in its menu.
   Plural forms must match the language's rule. Keep notes for translators and the context column.
+- Avoid source words that are both a brand and a common word (the product's name that is also a
+  system, a window or a tool). A translator renders the common word, and the project's brand-name
+  check then rejects it. Reword the source, or mark the row for the translator ("keep the name" or
+  "this is the common word"), and list such rows in your report.
 - Short UI labels are the usual machine mistakes: a one-word button may come back as a noun when it
   is a verb. Spot-check a few such labels in a sample that includes a right-to-left language, a CJK
   language, a long-word language (German, Finnish) and one with its own plural rules.

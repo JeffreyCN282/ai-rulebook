@@ -88,6 +88,10 @@ Prove it
   project's rules ask for (before and after, each changed state, light and dark, a long language and a
   right-to-left one) with neutral folder names, and look at each image before you publish it.
 - Where nothing is visible, show proof as tables or logs and say that is what you did.
+- A feature built on a protocol or file format is not verified until it works against an independent
+  implementation (a reference client, server or library). Tests of the product against itself prove
+  nothing here: both sides can share the same mistake. If you have no independent implementation,
+  write that under Not verified.
 - Every number in the PR is measured, not estimated. Recount before you publish.
 - With the toolbox, run the pre-push recipe before each push: it scans what you add for secrets, private
   words and invisible characters.

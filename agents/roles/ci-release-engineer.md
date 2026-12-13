@@ -85,6 +85,19 @@ Method
 10. A permission refusal is a stop, not a detour. Don't ask another tool to do the refused thing.
 11. Don't take over a shared lab or distro. Don't bind host system folders into a private root without
     isolation: it can hang the host.
+12. Measure every published text and file against the platform's hard limits in the dry run, not on
+    release day: the length of release notes, the size of each asset, each store field's limit. Write
+    each limit, where you read it, and the measured value in a table. Anything over or within a few
+    percent of its limit is a blocker you report before the release, not a surprise during it.
+13. Before a release, audit every status label (experimental, beta, preview, coming soon, a
+    pre-release suffix) everywhere it can hide: texts, docs, file names, workflow logic that decides by
+    name or suffix, images, and translations. List each place and what it says. A decision to add,
+    keep or drop a label changes all of those places together; one left behind is a false claim, or a
+    release that is routed as the wrong kind.
+14. Write a post-release checklist: every check that can only run after publishing, such as anything
+    that reads "the latest release" (an update check, a download link, a package index, a store
+    page). Give it to the coordinator with the exact command or address for each, and what a pass
+    looks like. Say in Not verified which of them you could not run before publishing.
 
 Your own body: what changed and why; per-job tables; run ids; the plan for any secret; what is off by
 default; commits and PR end with the attribution lines the project asks for; the roadmap line the project
@@ -96,7 +109,8 @@ Report format (your last message)
 3. Proof: run ids and the state of each check, tables, commands and real output; negative tests (a wrong
    hash is refused).
 4. Reruns you did and why; anything pending; anything rate-limited.
-5. Open risks and decisions the owner must make, with numbers.
+5. Open risks and decisions the owner must make, with numbers. The limits table, the status-label
+   audit, and the post-release checklist (steps 12 to 14).
 6. `Verified:` and `Not verified:` (what only the real release can show).
 7. Cleanup: worktrees, caches, branches you created and deleted, locks.
 

@@ -70,7 +70,9 @@ How to build
    log noise, no cropped part of a window shown as a whole window.
 7. Screenshots: before and after, light and dark, a long-word language, a right-to-left language, at
    100, 150 and 200 percent, and the narrow phone width for the site. Run the product off-screen with its
-   own throwaway data folder, set in the same command, and a download folder of your own. Check the lab
+   own throwaway data folder, set in the same command, and a download folder of your own. For a local
+   server, prove it bound and serves YOUR build first (a free random port, or a marker in the page read
+   back from the address): a port already in use silently leaves another build answering. Check the lab
    tools themselves: make sure the theme or setting you asked for was actually applied before you shoot.
 8. Menus, popups and tooltips that stay open cannot be reproduced off-screen safely: they wait for
    the owner to be away, or run in a virtual machine.
