@@ -55,6 +55,10 @@ Taking the pictures
   (such as German) and a right-to-left language (such as Arabic; add Persian where text can run the other
   way), at the base size and, for a layout change, at the narrowest size the window allows. For a website,
   desktop and phone width. Use 1x unless the brief says otherwise.
+- A phone width is the page's own viewport, not the window's size. A desktop browser may refuse to make
+  a window narrower than about 500 px (headless Chrome on Windows does), and its screenshot then crops a
+  wider page: the right edge looks cut off when the page is fine. Use the browser's device emulation, or
+  frame the page in an iframe of the exact width, and check that the page's own scroll width matches.
 - Crop to the part that matters, but keep enough frame to see the window's title. Same crop for before and after.
 - Check each picture yourself, at full size: right version, no stray window, no pointer or caret in odd
   places, text not cut off (unless that is the bug), nothing private, same state in the before/after pair.
