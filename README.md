@@ -21,6 +21,11 @@ Nothing here depends on a language, a framework or one tool. I use them with Cla
 - **Running subagents?** Pick a row from the [agents table](agents/README.md#the-rows), fill its slots, add the [common rules](agents/common.md) and the [voice](agents/voice.md) block below it, then your project's own rules, and start the agent. Details in [Agents](agents/README.md).
 - **Reviewing pull requests?** Run the [pr-shape](toolbox/recipes/pr-shape.md) recipe first: it sorts a change's files by kind (code, tests, CI, translations, generated files, lockfiles, docs) and tells you how many lines actually need a line-by-line read. A change of two hundred files is often one code file and data. Standard-library Python, any language, GitHub or any git range.
 - **Doing the mechanical parts by hand?** The [Toolbox](toolbox/README.md) has small, readable scripts for them: components that do one job (size a change, wait for CI, merge at the reviewed commit, scan for secrets), recipes that chain them, and flows that run for hours (a merge queue, a merge train, a nightly sweep). Read-only unless you add `--apply`, standard-library Python, tested.
+- **Starting a project, or giving one a method?** [Project Rulebook](https://github.com/anefzaoui/project-rulebook)
+  is this rulebook's sister: a GitHub template with the files a project gives people and agents to follow
+  (AGENTS.md and every AI tool's rules file made from it, contributing guide, review checklist, governance,
+  security policy, issue forms, a pull request template, and CI checks that run this toolbox). Any
+  language, any team size; one setup script fills it in.
 - **Spending too many tokens?** The [mini-agent](toolbox/agent/README.md) hands the bulk, mechanical
   reading (scans across many files, first-pass triage, log summaries, draft fixes) to a free or cheap
   model, with tools that cannot leave one folder, and takes on any row of the agents half. Your main
