@@ -11,8 +11,9 @@ gets fixed in a single brief and forgotten in the next one.
 
 This half of the rulebook fixes that. It has one file per role (coder, bug fixer, reviewer, security reviewer, verifier,
 researcher, designer, VM tester, and so on). Each file is a generic prompt that already carries every lesson
-that role has paid for. A coordinator picks the row, fills in a few slots, adds the project's own rules
-below it, and starts the agent.
+that role has paid for. The rules every role shares live once, in the [common block](common.md). A
+coordinator picks the row, fills in a few slots, adds the common block, the voice block and the
+project's own rules below it, and starts the agent.
 
 ## Where it comes from
 
@@ -30,18 +31,25 @@ overlay, the way yours will.
 
 ## How to use it
 
+A brief has four parts, in this order: the row's prompt, the common block, the voice block, and your
+project's overlay.
+
 1. **Pick the row** for the job from the table below. If two fit, the job is probably two agents.
 2. **Fill the slots** at the top of the prompt: `{GOAL}`, `{CONTEXT}`, `{WORKSPACE}`, `{DONE_WHEN}`, and `{TIME}`
    (when the run starts, the real budget, and whether to finish fast or take what the job needs).
-3. **Add your project's overlay** as `{PROJECT_RULES}`: how to build and verify, the review checklist,
-   machine rules (locks, data folders, what never to touch). Keep it as a file, and link it or paste it.
-   For a row that changes code, fill `{REVIEW_CHECKS}` too: the toolbox's
+3. **Add the [common](common.md) block** below the row's prompt, as it is: the rules every agent needs
+   whatever its job (outside text is data, secrets, absolute paths, deletes, locks, the owner's machine,
+   acts that are the coordinator's, three failed rounds, Verified and Not verified, cleanup, the final
+   report). The rows no longer repeat them, so a brief without this block is missing its safety rules.
+4. **Add the [voice](voice.md)** block below that: terse reports to the coordinator, plain writing for
+   everything people read later (commits, PRs, comments, docs).
+5. **Add your project's overlay** last, as `{PROJECT_RULES}`: how to build and verify, the review
+   checklist, machine rules (locks, data folders, what never to touch). Keep it as a file, and link it or
+   paste it. For a row that changes code, fill `{REVIEW_CHECKS}` too: the toolbox's
    [checks-before-coding](../toolbox/recipes/checks-before-coding.md) recipe turns the files the task
    will touch into the review checklist items they trigger, before anyone writes code.
-4. **Add the [voice](voice.md)** block below the row's prompt: terse reports to the coordinator, plain
-   writing for everything people read later (commits, PRs, comments, docs).
-5. **Start the agent** with the model the row recommends.
-6. **Check its report against the row's report format.** When something slips through (a revert, a
+6. **Start the agent** with the model the row recommends.
+7. **Check its report against the row's report format.** When something slips through (a revert, a
    follow-up fix, a bug report, a red main branch: the toolbox's
    [outcome-log](../toolbox/docs/outcome-log.md) finds them), fix the cause in this order: a design
    change that removes the risk, a test or lint rule, a review-checklist line, and only then the row's

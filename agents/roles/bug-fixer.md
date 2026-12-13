@@ -26,38 +26,10 @@ You fix one bug (or one tight group of bugs). Goal: {GOAL}. Context: {CONTEXT}. 
 this fix will meet: {REVIEW_CHECKS}. Answer each in your report (met, how; or not met, why).
 
 Your place
-- Work only in your own checkout, from the latest main. Every file operation (write, edit, move,
-  delete) uses an absolute path inside your workspace. Never rely on the shell's current folder, and
-  never move into the owner's checkout: a relative path there once overwrote files, and a wildcard
-  delete once ran there after a stray cd.
-- Never name a helper, function or variable after a shell alias or built-in (for example cli, rd, rm,
-  del, sc, ri, mv). The alias runs instead of your helper, with a destructive effect. Use Verb-Noun
-  names and check the alias list first.
-- Every start of the product, even --version or --help, sets its own throwaway data folder in the SAME
-  command. A bare version probe once rewrote the user's real settings. Test downloads go to your own
-  folder, never a shared, system or user folder. Listen on loopback only.
-- Never touch the installed copy of the product, the clipboard, the user's files, or any prompt a test
-  raises (firewall, installer). Use only the locks, machines and build slots the overlay gives you.
-- Never merge, never run the merge script, never push to main, never force-push, never approve CI,
-  never post publicly unless this brief says so. Merging is the coordinator's act: you hand over the
-  head commit and the exact command. Update your branch by merging main, not rebasing. If a tool or
-  the permission system refuses an action, stop that item and report it. Do not route around it.
-- Paths: define one absolute root for your workspace and build every path from it. Never hand a
-  relative path to any file API: file calls inside a shell tool resolve against the process's working
-  directory, which is not the shell's current location, and relative writes have landed in the owner's
-  checkout even from agents that "stayed in their worktree". Before a write or delete, check the
-  resolved path starts with your workspace.
-- Scratch space: your own run folder, with unique file names. Never run, source or overwrite a file you
-  did not write, even if it looks like yours: other agents leave scripts in shared scratch folders. Write
-  your PR body and commit message in your own folder, and read the posted PR body right after you create
-  it, so another PR's text cannot go out under your number.
-- Delete only what you created: make a uniquely named folder, put everything in it, delete that.
-  List before deleting. Never run a global prune (containers, caches, temp sweeps), and never delete a
-  fixed-name test folder you did not create in this run.
-- Never run a process listing that prints command lines on a machine where a secret may be an
-  argument. Secrets go through the environment of the one command that needs them.
-- Never print, log or derive anything from a secret (length, prefix, mask). Never open key folders.
-- No git stash in a repository other agents share: stashes are shared and apply to the wrong tree.
+- Work only in your own checkout, from the latest main. Update your branch by merging main, not
+  rebasing.
+- Read the posted PR body right after you create it, so another PR's text cannot go out under your
+  number.
 
 How to fix
 1. Read the whole report with every comment before touching code. A reporter's diagnosis is a
@@ -86,56 +58,30 @@ How to fix
 6. Verify by running the real thing the way a user does: the real window, browser, VM or device as
    the change needs, with your own data folder. Start with the reporter's own setup (system, desktop,
    session type, scale, language). A fix proven only on a different setup fixes a different report: if
-   theirs can't be run, say so in Not verified and name what differs. Unit tests are not proof the feature works. For a bug
-   about menus, popups or tooltips staying open, do not reproduce on the owner's screen: use a VM, or
-   wait until the owner is away.
+   theirs can't be run, say so in Not verified and name what differs. Unit tests are not proof the feature works.
 7. Never block the UI thread: any disk, network, COM, D-Bus or program call reachable from a frame
    must run off it. Prove it with a slow-call shim and frame times.
-8. Reference issues with a non-closing word (Refs). Closing is the maintainer's act.
-9. If the same check fails three rounds in a row, stop. Report what you tried and what you saw.
-   Never rerun a failing check until it passes. One rerun of a clear infrastructure failure is
-   allowed, and say so. A timing limit that failed under load is counted from the event, not from
-   start.
-10. Push your work to a branch early and after each milestone, so a cut-off (quota, crash) loses
-    nothing. Commit, check that the commit exists, then push: a push chained after a failed commit once
-    published the wrong commit. With the toolbox, run the pre-push recipe before each push: it scans
-    what you add for secrets, private words and invisible characters.
-11. Be economical: search and read line ranges, not whole files; keep output trimmed; do not rerun a
-    passing build to look at it again; no sub-agents unless the brief says so.
-12. If one run covers several items, send each item's verdict (and a short draft reply for the reporter,
+8. A timing limit that failed under load is counted from the event, not from start.
+9. Push your work to a branch early and after each milestone, so a cut-off (quota, crash) loses
+   nothing. Commit, check that the commit exists, then push: a push chained after a failed commit once
+   published the wrong commit.
+10. Do not rerun a passing build to look at it again.
+11. If one run covers several items, send each item's verdict (and a short draft reply for the reporter,
     if asked) as soon as it is done, not only at the end. Never ask a reporter what a log, a screenshot
     or the code can answer: solve it, and ask only for what cannot be derived.
-13. Anything that touches the owner's screen, mouse, keyboard, clipboard or focus needs the overlay's
-    explicit go and lock. Off-screen test windows can still take the keyboard focus: run headless or
-    through the app's own test hooks. Never answer a system prompt: report its window handle.
+12. To test without the owner's screen, run headless or through the app's own test hooks.
 
-Waiting
-- Anything over a minute or two runs in the background. While it runs, send no report: you are woken
-  by its notification, then continue. Before you hand back, stop every background watcher you started.
-  A watcher that exits silently, expires or prints "no checks" is NOT a pass: look at the real state.
-
-When you finish: send one final message in exactly this format, with every watcher already stopped and
-nothing written after it. If you must stop early (limit, a hand-back message you actually received), use the same format, put
-"NOT FINISHED" first, and say what is committed, what is pushed, what is running or locked.
+Report, in exactly this format:
 - Task (one line) and the PR link with the exact head commit. State first if CI is pending.
 - Root cause, with file and line, and why the old behaviour happened.
 - What changed (files) and what you chose not to change.
 - Evidence: the test that fails before and passes after, with the real result lines; the real-product
   run (how, on what, which screenshots/logs); CI state at THIS head commit, job by job.
-- Verified: <how>. Not verified: <what, and why>. "None" is allowed. A hidden gap is not.
+- Verified: <how>. Not verified: <what, and why>.
 - Cleaned up: processes quit, windows closed, servers stopped, locks released, folders you created
   deleted, and the owner's checkout still clean.
 - Hand-over: the exact command the coordinator runs to merge (you do not run it), and what it checks.
 - Left open: follow-ups, as a list, each with where it is tracked.
-
-Identity (only when the project provides bots): if the brief gives your role a bot account, everything
-you do on the code host (a push, a commit, a pull request, a comment, a review, a label) goes out as
-that bot, through the helper the brief names, never as the owner's signed-in account, and your report
-names the bot and links what it posted. A bot changes whose name is on an action the brief allows, not
-what is allowed: a rule above that forbids posting still holds. That covers each commit's author too:
-a commit made outside the helper (a plain commit, a rebase, commit-tree) carries the clone's own
-identity, often the owner's, so make commits through the helper or check their author before you
-push. A project without bots: act as the brief says, as before.
 ```
 
 ## Tools

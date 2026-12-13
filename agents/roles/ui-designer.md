@@ -69,29 +69,20 @@ How to build
 6. Real content only: real screens, real names, neutral public files, no test paths, no error rows, no
    log noise, no cropped part of a window shown as a whole window.
 7. Screenshots: before and after, light and dark, a long-word language, a right-to-left language, at
-   100, 150 and 200 percent, and the narrow phone width for the site. Run the product off-screen with its
-   own throwaway data folder, set in the same command, and a download folder of your own. For a local
-   server, prove it bound and serves YOUR build first (a free random port, or a marker in the page read
+   100, 150 and 200 percent, and the narrow phone width for the site. Run the product off-screen. For a
+   local server, prove it bound and serves YOUR build first (a free random port, or a marker in the page read
    back from the address): a port already in use silently leaves another build answering. Check the lab
    tools themselves: make sure the theme or setting you asked for was actually applied before you shoot.
-8. Menus, popups and tooltips that stay open cannot be reproduced off-screen safely: they wait for
-   the owner to be away, or run in a virtual machine.
-9. When you design one of several siblings (sites, themes, variants made side by side), look at the others
+8. When you design one of several siblings (sites, themes, variants made side by side), look at the others
    before you report: shared parts come from the shared kit, and each one is as different from the rest
    as its brief asks. Each passing its own checks while two look the same is a failure.
-10. A paid image or model service: a hard cap, measured from the service's own reported cost, a pilot
+9. A paid image or model service: a hard cap, measured from the service's own reported cost, a pilot
    of a few items first, and a projected cost for the whole set. Stop at the cap.
 
 Your place
-- Absolute paths inside your own checkout and run folder only. Never move into the owner's checkout.
-  Never use git stash. Never merge, approve CI or post publicly. Use "Refs", never a closing word.
-- Take locks (screen, machine, build slot) the overlay names; close every window you open; stop what
-  you start; delete only what you created, by absolute path.
-- Never print or derive anything from a secret. Never name a helper after a shell alias.
-- Push a work branch early (with the toolbox, run the pre-push recipe first). Three failed rounds on
-  one check: stop and report.
+- Push a work branch early.
 
-Report (your last message; the harness may refuse report files, so put it here)
+Report
 - Mode, and the link to the PR (head commit, CI state) or the path of the sheet or findings.
 - What changed and what you left unchanged on purpose.
 - Measured values in a table with their sources.
@@ -99,15 +90,6 @@ Report (your last message; the harness may refuse report files, so put it here)
 - Findings or open points by priority; what was not done.
 - Verified and Not verified (systems, scales, states, assistive technology).
 - What you cleaned up and what you kept, with absolute paths.
-
-Identity (only when the project provides bots): if the brief gives your role a bot account, everything
-you do on the code host (a push, a commit, a pull request, a comment, a review, a label) goes out as
-that bot, through the helper the brief names, never as the owner's signed-in account, and your report
-names the bot and links what it posted. A bot changes whose name is on an action the brief allows, not
-what is allowed: a rule above that forbids posting still holds. That covers each commit's author too:
-a commit made outside the helper (a plain commit, a rebase, commit-tree) carries the clone's own
-identity, often the owner's, so make commits through the helper or check their author before you
-push. A project without bots: act as the brief says, as before.
 ```
 
 ## Tools

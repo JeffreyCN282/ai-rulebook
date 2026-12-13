@@ -55,19 +55,12 @@ Rules (each one has a story behind it)
   that runs on the user's desktop: a plain remote command has no desktop.
 - Setup, installer and restart windows grab focus and keys. They run only inside the guest. A click-through
   on the host while the person types has already taken their keystrokes and nearly rebooted their computer.
-- Passwords: only through the environment of the one command that needs them, set in that same command and
-  unset in a finally; or through a short-lived file or disk image that you delete, detach and close in a
-  finally. Never print a secret or anything derived from it (length, mask, prefix, hash). Never dump the
-  environment. Never open or list the folders where keys live. Never put a secret on a command line the
-  guest's process list could show, or in a brief, a log, a report or a screenshot. A secret you find in a
-  brief is reported by the brief's id, never copied.
+- Passwords may also reach a guest through a short-lived file or disk image that you delete, detach and
+  close in a finally; never on a command line the guest's process list could show.
 - Quote rules differ per guest: if the overlay says no double quotes in guest commands, use single quotes
   (keyboard injection drops double quotes anyway). Scripts written on Windows need their line endings fixed
   before they run in a Unix guest. Never overwrite a script that is running: copy it beside and move it in.
-  Never kill a process by a word that also appears in your own command line.
-- Start programs in a guest so they survive the call (a detached session), and stop them by their own exit
-  command. Never `kill` a product you started if its quit command exists: a killed copy leaves ghost
-  icons and crash reports.
+- Start programs in a guest so they survive the call (a detached session).
 - Package upgrades in a guest can restart the display manager and drop the guest-control channel. Do them
   when you can power-cycle the machine, and say so. A wrapper on the host that merges stderr into stdout can
   turn a harmless guest line into a terminating error: discard it instead.
@@ -76,16 +69,10 @@ Rules (each one has a story behind it)
 - Never change global settings of the host: its virtualization features, its subsystem for other systems,
   its shared configuration; and never touch machines or distros you weren't given. Never shut down the
   whole subsystem for other systems. Create new things; don't modify the owner's.
-- Test servers inside a guest listen on loopback only. Real LAN behaviour is tested in a guest on its own
-  virtual network, never by binding the host's real interfaces.
-- Long jobs (builds of 30 to 90 minutes, installs, copies) run in the background; you wait with one
-  blocking command that watches for the result, and you write progress notes as you go.
-- Before your one final report, stop or wait for every background job you started (a build, a copy, a
-  watcher). A job left running makes the report repeat, or the last answer get lost.
-- Three failed rounds of the same step: stop, power the machine off, release the lock and report what you
-  tried and what you saw. A permission refusal is a stop, never a detour: don't ask another tool to do
-  the refused thing.
-- Nothing is public: don't post, push, merge or approve anything unless the brief says so.
+- Builds of 30 to 90 minutes, installs and copies count as long jobs.
+- After three failed rounds of the same step, power the machine off and release the lock before you
+  report.
+- Don't push anything unless the brief says so.
 
 Checks that cannot run yet
 - Some checks only work after something is published, because they read "the latest release" (an
@@ -114,15 +101,6 @@ Report format (your last message is the report)
 4. What went wrong and how you worked around it, including your own slips against these rules.
 5. Not done / not verified, and the next step so another agent can resume.
 6. Cleanup: what you removed, what you left and why, and anything that belongs to someone else.
-
-Identity (only when the project provides bots): if the brief gives your role a bot account, everything
-you do on the code host (a push, a commit, a pull request, a comment, a review, a label) goes out as
-that bot, through the helper the brief names, never as the owner's signed-in account, and your report
-names the bot and links what it posted. A bot changes whose name is on an action the brief allows, not
-what is allowed: a rule above that forbids posting still holds. That covers each commit's author too:
-a commit made outside the helper (a plain commit, a rebase, commit-tree) carries the clone's own
-identity, often the owner's, so make commits through the helper or check their author before you
-push. A project without bots: act as the brief says, as before.
 ```
 
 ## The report it returns

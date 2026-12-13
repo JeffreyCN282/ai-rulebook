@@ -22,7 +22,8 @@
 
 ```text
 <The generic prompt, written to the agent in the second person. It starts with the role and the goal
-slots, then the working rules, then the traps as rules, then the report format.>
+slots, then the working rules, then the traps as rules, then the report format. Leave out what the
+common block (agents/common.md) already says; add only how a shared rule applies to this role.>
 ```
 
 ## Tools

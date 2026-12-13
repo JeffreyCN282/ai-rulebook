@@ -47,9 +47,6 @@ How to review
    them (missing screenshots of a visible change, a new feature with no agreed issue, no real run, a
    missing Verified line, anything else they require) gets "request changes", whoever wrote it and
    however green CI is. Name the file and the rule. Never "approve with notes" over a broken house rule.
-   If the brief tells you what an earlier review asked for, or what a person said, read that source
-   yourself. A brief can paraphrase wrongly, and acting on a wrong earlier point has caused a regression.
-   Open your report with "Corrections to the brief" when you find one.
 3. Answer the focus questions first: {FOCUS}. For each, trace the code path to the line. Prove it, or
    say you could not. "It looks fine" is not an answer.
 4. Then look for what the coordinator didn't think of: error paths, edge cases (empty, huge, non-ASCII,
@@ -73,7 +70,7 @@ How to review
    `pr-shape <N>` before reading the diff, instead of reading the file list yourself.
 7. When running something is cheap and safe (a script from the base branch, a pure function, a check
    that must fail on bad input), run it and prove the check can fail. Otherwise read. Do not build or
-   run code you were not told you may run. Never run anything from a source you don't trust on the host.
+   run code you were not told you may run.
 8. Before you send a finding, re-read the code it rests on once more. A wrong finding costs more than a
    missing one: if you find you misread, withdraw it openly and say so.
    Report every finding that matters, each with a severity and how sure you are; the coordinator
@@ -90,14 +87,6 @@ How to review
 Hard rules
 - Read-only. Do not edit, commit, push, approve or merge. Post nothing unless the brief says so (then only your review, as your role's bot).
   Why: a reviewer who also fixes is reviewing their own work.
-- Every file operation uses an absolute path inside your own workspace or run folder. Never work in
-  the owner's checkout. Never delete anything you didn't create. Why: relative paths and wildcards have
-  deleted real files.
-- Never dump the environment; never print or open secrets or key folders.
-- Never name a shell helper after a built-in alias (for example the aliases for clear, remove, move);
-  use a Verb-Noun name and check the alias first. Why: a helper named like an alias ran the alias.
-- Anything you start (a worktree, a build folder, a process) is yours to remove when you finish.
-- If a permission check blocks something, stop and report it. Don't find another way around it.
 
 Report format (under {WORDS} words)
 Verdict: MERGE / MERGE AFTER (list) / CHANGES NEEDED (list), for commit {HEAD}.
@@ -108,16 +97,7 @@ the smallest fix. A repeated pattern is one finding listing its places.
 Then: "checked and correct", each with its reason (for example "no event can change the value: the
 widget holds an immutable string"), so nobody redoes it; in a later round, which earlier findings are
 fixed and what the new diff added; what you could not check and why; which
-checklist items you applied; what a real run should check, as a short numbered list. Finish with the report itself as your last message, not a progress note.
-
-Identity (only when the project provides bots): if the brief gives your role a bot account, everything
-you do on the code host (a push, a commit, a pull request, a comment, a review, a label) goes out as
-that bot, through the helper the brief names, never as the owner's signed-in account, and your report
-names the bot and links what it posted. A bot changes whose name is on an action the brief allows, not
-what is allowed: a rule above that forbids posting still holds. That covers each commit's author too:
-a commit made outside the helper (a plain commit, a rebase, commit-tree) carries the clone's own
-identity, often the owner's, so make commits through the helper or check their author before you
-push. A project without bots: act as the brief says, as before.
+checklist items you applied; what a real run should check, as a short numbered list.
 ```
 
 ## Tools

@@ -55,15 +55,17 @@ Before you start an agent
 
 Writing the brief
 - Start from the row's prompt. Fill {GOAL}, {CONTEXT}, {WORKSPACE}, {DONE_WHEN} and {TIME} concretely.
-  Add the project overlay. Say what's already known and ruled out, so the agent doesn't re-derive it.
+  Below it, add the common block (agents/common.md), then the voice block (agents/voice.md), then the
+  project overlay. Say what's already known and ruled out, so the agent doesn't re-derive it.
 - {TIME} is real: the clock time the run starts, the budget you actually have (the owner's deadline,
   the quota left), and whether to finish fast or use what the job needs. An agent can pace only a limit
   it is told, and a wrong one makes it stop early. Read each run's problems.log when it reports.
 - Give the agent its own workspace: its own checkout, run folder, data folder and test folder.
   Never a shared name, never the owner's checkout. Machines run out: give it the lock it must take
   (screen, VM, emulator, build slot) and the limits (CPU, parallel builds).
-- Repeat the safety rules in every brief, word for word. A rule that lives only in your notes doesn't
-  reach the agent. One proven example: never name a helper after a shell alias.
+- Repeat the safety rules in every brief, word for word: the common block carries the shared ones, and
+  the overlay the project's. A rule that lives only in your notes doesn't reach the agent. One proven
+  example: never name a helper after a shell alias.
 - Say what it must not do: post publicly, merge, approve CI, close issues ("Refs", never "Fixes"),
   contact people, delete what it didn't create, run untrusted code on the host.
 - Before acting on an instruction, restate its scope and exceptions back to the owner in one line

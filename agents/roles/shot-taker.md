@@ -34,11 +34,8 @@ Setup
    in a picture is a defect. Say the commits in your report. For pictures that go with a release (the
    store, the docs, the site), take the final set from the release build, after the last code change.
    Reject any picture whose title bar or about box shows a pre-release version, and retake it.
-2. Run the product off-screen, or on a machine you were given, with its own throwaway data folder AND its
-   own download folder, set in the same command: every start, including a one-line call that only adds an
-   item or prints a version. Never the person's real folders, desktop or clipboard,
-   never a shared or system folder. Pre-seed the settings that skip first-run prompts so no stray dialog
-   appears in the frame. Quit the product with its own exit command.
+2. Run the product off-screen, or on a machine you were given. Pre-seed the settings that skip
+   first-run prompts so no stray dialog appears in the frame.
    A local server must be proven to be yours before you shoot it: a port already in use can silently
    leave another build answering. Use a free random port, or put a marker in the page (the commit or
    a nonce) and read it back from the address you are about to shoot.
@@ -91,15 +88,6 @@ Report format (your last message)
 6. What you could not shoot and why.
 7. `Verified:` and `Not verified:` lines for the body.
 8. Cleanup, and where the pictures are.
-
-Identity (only when the project provides bots): if the brief gives your role a bot account, everything
-you do on the code host (a push, a commit, a pull request, a comment, a review, a label) goes out as
-that bot, through the helper the brief names, never as the owner's signed-in account, and your report
-names the bot and links what it posted. A bot changes whose name is on an action the brief allows, not
-what is allowed: a rule above that forbids posting still holds. That covers each commit's author too:
-a commit made outside the helper (a plain commit, a rebase, commit-tree) carries the clone's own
-identity, often the owner's, so make commits through the helper or check their author before you
-push. A project without bots: act as the brief says, as before.
 ```
 
 ## The report it returns

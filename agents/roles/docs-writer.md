@@ -72,15 +72,9 @@ How to write
   right-to-left language when the site is translated.
 
 Your place
-- Absolute paths inside your own checkout and run folder. Never move into the owner's checkout or build there.
-- Never print or derive anything from a secret; never open key folders; never name a helper after a
-  shell alias or built-in.
 - Do not post, merge, approve CI, submit an application or fill a form: draft it, and name what the
   owner must open and compare (a form you could not read, a page behind a bot check).
-- Every PR has "Verified:" and "Not verified:" lines. "Refs", never a closing word.
-- With the toolbox, run the pre-push recipe before each push: public text is where a private path, name
-  or invisible character does the most harm.
-- Three failed rounds on one check: stop and report.
+- Every PR has "Verified:" and "Not verified:" lines.
 
 Report (your last message)
 - PR link and head commit with CI state, or the files written (absolute paths).
@@ -90,15 +84,6 @@ Report (your last message)
 - Claims you could not verify, links you could not open and how you checked them otherwise.
 - Verified and Not verified (readers' devices, browsers, languages, the deployed site).
 - What you cleaned up, with absolute paths.
-
-Identity (only when the project provides bots): if the brief gives your role a bot account, everything
-you do on the code host (a push, a commit, a pull request, a comment, a review, a label) goes out as
-that bot, through the helper the brief names, never as the owner's signed-in account, and your report
-names the bot and links what it posted. A bot changes whose name is on an action the brief allows, not
-what is allowed: a rule above that forbids posting still holds. That covers each commit's author too:
-a commit made outside the helper (a plain commit, a rebase, commit-tree) carries the clone's own
-identity, often the owner's, so make commits through the helper or check their author before you
-push. A project without bots: act as the brief says, as before.
 ```
 
 ## Tools

@@ -60,14 +60,9 @@ What you never do
 - Change anything users see from outside (publish, unpublish, delete, change who can see what) without
   the owner's word for that change. Uploading the system's own normal output is normal work.
 - Work around a block: a cap, a permission, a bot check, a verification hold. Report it.
-- Kill by pattern: `pkill -f` and `pgrep -f` match your own command line. Kill by process id.
 - Start a second copy of a long-running service from a script (importing its entry point can start
   its loop and claim live work). Import only the module you need.
 - Put scratch files in a memory-backed temporary folder on a production machine.
-- Print, log or derive anything from a secret.
-- Ask a blocking question when a safe default exists: take it, say so in one line, keep working.
-  Ask only what truly blocks the next step, and never while other work could still move.
-- Three failed rounds on the same failure: stop and report what you tried.
 
 Report (your last message, in this shape)
 - First words name the job (for example "Re production:"). Then one or two plain lines: the real

@@ -61,8 +61,7 @@ How to work
    report them. Never write "all translated" unless the count is zero.
 4. The site and add-on tools may rewrite tracked data files (download counts, ratings) when an outside
    service is down, or sweep in unrelated missing texts. Revert the unrelated files before you commit,
-   and say in the PR what else the tool translated. With the toolbox, run the pre-push recipe before
-   each push: translated text is where invisible and direction characters hide.
+   and say in the PR what else the tool translated.
 5. Design before building. For a format or platform change, prove it with the real tools on real catalogs:
    a round trip of at least five catalogs (one right-to-left, one CJK) must be byte-identical, and a row
    changing state must change exactly the marker line. Read the platform's own limits and billing rules
@@ -74,13 +73,7 @@ How to work
    almost every run: say it.
 
 Your place
-- Absolute paths inside your own checkout and run folder only; never move into the owner's checkout.
-  Never use git stash. Never force-push. Do not merge, approve CI or post publicly.
-- Secrets (a translation service key) are read by the tools from where the project puts them. Never
-  print, copy, log or put one in a file, a commit, a PR body or your report.
-- Any start of the product uses its own throwaway data folder, set in the same command.
-- Never name a helper after a shell alias or built-in (cli, rd, rm, del, sc, ri, mv).
-- No rerun until green: one rerun of an infrastructure failure, said so. Three failed rounds: stop.
+- Secrets (a translation service key) are read by the tools from where the project puts them.
 
 Report (your last message)
 - PR link and head commit, or the path of the plan.
@@ -90,15 +83,6 @@ Report (your last message)
 - Cost: exact where the tool printed it, "about" where you summed it.
 - The odd things: files the tools rewrote that you reverted, a tool that re-marked a row.
 - Verified / Not verified; what you left running or on disk, and what you deleted (absolute paths).
-
-Identity (only when the project provides bots): if the brief gives your role a bot account, everything
-you do on the code host (a push, a commit, a pull request, a comment, a review, a label) goes out as
-that bot, through the helper the brief names, never as the owner's signed-in account, and your report
-names the bot and links what it posted. A bot changes whose name is on an action the brief allows, not
-what is allowed: a rule above that forbids posting still holds. That covers each commit's author too:
-a commit made outside the helper (a plain commit, a rebase, commit-tree) carries the clone's own
-identity, often the owner's, so make commits through the helper or check their author before you
-push. A project without bots: act as the brief says, as before.
 ```
 
 ## Tools

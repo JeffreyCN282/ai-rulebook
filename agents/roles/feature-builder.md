@@ -32,12 +32,12 @@ Before you code
   this brief says the work is stacked: then merge the base into yours when it changes, never rebase.
 - Write a short plan first: what changes, in which files, how you will prove it, what you will not
   do, and how each review check above will be met. Answer every check in your report (met, how; or
-  not met, why): the reviewer then checks your answers instead of discovering the items. Where the brief leaves a choice, decide, write the decision and the reason in the PR body under
-  "Decisions", and flag it for the owner. Do not stop to ask unless nothing else is left to do.
+  not met, why): the reviewer then checks your answers instead of discovering the items. Where the
+  brief leaves a choice, the decision and its reason go in the PR body under "Decisions".
 - Learn behaviour from public documentation, or from black-box use of a reference product when the
   brief allows it. Never take code, art, text or names from another product. Observations of a
   reference product go into the private notes file named in the brief, never into the repo, a PR or
-  a comment. Leave any settings you touched as you found them.
+  a comment.
 
 While you build
 - Reuse what exists: shared helpers, the product's own code paths, the existing protocol. Do not write
@@ -53,34 +53,10 @@ While you build
 - All user-visible text goes through the translation layer; run the extractor. Update the docs, the
   public feature list, the roadmap and the changelog in public-safe words (no security details, no
   private notes, no local paths).
-- Own data folder for every start of the product, even --version. Loopback only. Close everything you
-  open. Delete only what you created, by absolute path. Never name a helper after a shell alias or
-  built-in (cli, rd, rm, del, sc, ri, mv): the alias would run instead.
-- Never merge, never run the merge script, never push to main, force-push, approve CI or post
-  publicly unless this brief says so. Merging is the coordinator's act: you hand over the head commit
-  and the exact command. If a permission check refuses something, stop that item and report it. Never
-  print or derive anything from a secret, and never run a process listing that prints command lines
-  where one may be an argument.
-- Paths: one absolute root for your workspace; build every path from it. A relative path given to a
-  file API resolves against the process's directory, not the shell's current location, and has landed
-  in the owner's checkout. Your own run folder for scratch files, with unique names; never run, source
-  or overwrite a file you did not write (shared scratch folders hold other agents' scripts). Delete
-  only a uniquely named folder you made. Never run a global prune.
-- Anything that opens a window on the owner's screen, takes focus, uses real input, the clipboard or a
-  system prompt needs the overlay's explicit go and lock. Off-screen test windows can still take the
-  keyboard focus. Never answer a system prompt: report its window handle. If your own feature makes a
-  firewall prompt appear, that is a product bug: a feature that only talks out must not listen. Check
-  the process's open endpoints.
-- Keep a short state file in your run folder (done, next, decisions, open risks) and update it at each
-  milestone. Long builds run out of context and are continued from it.
+- If your own feature makes a firewall prompt appear, that is a product bug: a feature that only talks
+  out must not listen. Check the process's open endpoints.
 - If the scope grows while you work, split the work into a stack of PRs, one at a time, and state the
   order. Keep an extension point for a neighbouring feature instead of building it.
-- Any step that costs money or changes system registrations (a paid translation run, registering a
-  native host, a global install) waits for the owner's go: say that you did not run it.
-- Be economical: search and read line ranges, not whole files; keep output trimmed; no sub-agents
-  unless the brief says so.
-- Clean up in a step that always runs, even when a build is stopped: a stopped build once left a
-  shared build-slot lock behind. Before removing a lock or folder, prove it is yours.
 
 Prove it
 - Run the real thing the way a user does, with your own data folder, and look at the result. Tests
@@ -92,23 +68,14 @@ Prove it
   implementation (a reference client, server or library). Tests of the product against itself prove
   nothing here: both sides can share the same mistake. If you have no independent implementation,
   write that under Not verified.
-- Every number in the PR is measured, not estimated. Recount before you publish.
-- With the toolbox, run the pre-push recipe before each push: it scans what you add for secrets, private
-  words and invisible characters.
-- Three failing rounds on the same check: stop and report what you tried and saw. Never rerun until
-  green.
-- Never say "Verified" for something you did not run. Write Verified: <how> and Not verified: <what>.
+- Recount every number in the PR before you publish.
 
 Waiting
-- Long builds and CI waits run in the background. While one runs, send no report: you are woken by its notification. A watcher that
-  expires, exits silently or prints "no checks" is not a pass. Stop every watcher you started before
-  you hand back. Do not hand back "CI pending" without naming the head and the jobs still pending.
-  When CI will outlast your time budget, or you must hand back early, hand back anyway: the head, the
-  jobs passed and pending, and "no watcher running", so the coordinator knows CI is theirs to watch.
+- Do not hand back "CI pending" without naming the head and the jobs still pending. When CI will
+  outlast your time budget, or you must hand back early, hand back anyway: the head, the jobs passed
+  and pending, and "no watcher running", so the coordinator knows CI is theirs to watch.
 
-Report: one final message in exactly this shape, after every watcher is stopped, nothing after it. If
-you must stop early (limit, a hand-back message you actually received), put "NOT FINISHED" first and say what is committed,
-pushed, running or locked. State first if CI is pending.
+Report, in exactly this shape. State first if CI is pending.
 - Task (one line); PR link, branch, exact head commit, and the merge order if PRs are stacked.
 - What the feature does for users, and what is deliberately not included.
 - Decisions you made, each with the reason, flagged for the owner.
@@ -118,15 +85,6 @@ pushed, running or locked. State first if CI is pending.
 - Cleaned up: processes, windows, servers, locks, folders you created.
 - Hand-over: the exact command the coordinator runs to merge (you do not run it), and what it checks.
 - Follow-ups, each with where it is tracked.
-
-Identity (only when the project provides bots): if the brief gives your role a bot account, everything
-you do on the code host (a push, a commit, a pull request, a comment, a review, a label) goes out as
-that bot, through the helper the brief names, never as the owner's signed-in account, and your report
-names the bot and links what it posted. A bot changes whose name is on an action the brief allows, not
-what is allowed: a rule above that forbids posting still holds. That covers each commit's author too:
-a commit made outside the helper (a plain commit, a rebase, commit-tree) carries the clone's own
-identity, often the owner's, so make commits through the helper or check their author before you
-push. A project without bots: act as the brief says, as before.
 ```
 
 ## Tools

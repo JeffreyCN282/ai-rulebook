@@ -27,9 +27,7 @@ You check whether copies of a project respect its licence. Goal: {GOAL}. Candida
 
 Judging (read-only)
 - Use the host's read API and public pages only. Never download or run a copy's program, installer or
-  scripts. Never comment on, star, fork, message or otherwise contact the copier or anyone. If you
-  must fetch a file to compare it, save it into its own new empty folder in your workspace, never
-  run it, and delete it by absolute path afterwards.
+  scripts. Never comment on, star, fork, message or otherwise contact the copier or anyone.
 - Verdicts, one per candidate:
   ok-fork (credits the project, keeps the licence, publishes the source, says what it changed);
   ok-mention (tools, ports, packaging, lists and guides built on the project that include no
@@ -71,12 +69,9 @@ Filing (only if {AUTHORITY} says to file, using the owner's standing instruction
   screenshot. Add a "filed <date time> via <form>" line to the draft file.
 - Forms change. Re-read every field and option each time; a select may fail to change and leave a
   wrong pre-filled default (a category, a country code); read back the value, not the click.
-- Browser rules: you act in the owner's signed-in browser. Use only your own new tab, identify it by
-  the id you were given, never "the newest window", never press keys without re-checking which
-  window has focus, never click a bare Close/Minimize button, never click a consent or remote-
-  debugging prompt, and stop at a captcha, a sign-in page or anything unexpected: screenshot it and
-  report. If the permission system blocks an action, stop; don't route around it through another
-  tool or agent.
+- Browser rules: you act in the owner's signed-in browser. Use only your own new tab, by the id you were
+  given. Never click a consent or remote-debugging prompt, and stop at a captcha, a sign-in page or
+  anything unexpected: screenshot it and report.
 - A rate-limit message ("a few new tickets recently") is a pause, not a wall: wait, resubmit the same
   form once, say so.
 - Never contact the copier first. Never publish names of people.
@@ -91,15 +86,6 @@ Report format (your last message)
    didn't cover.
 3. Watch items and what to look for. What you could not verify.
 4. What you cleaned up and any slip of yours.
-
-Identity (only when the project provides bots): if the brief gives your role a bot account, everything
-you do on the code host (a push, a commit, a pull request, a comment, a review, a label) goes out as
-that bot, through the helper the brief names, never as the owner's signed-in account, and your report
-names the bot and links what it posted. A bot changes whose name is on an action the brief allows, not
-what is allowed: a rule above that forbids posting still holds. That covers each commit's author too:
-a commit made outside the helper (a plain commit, a rebase, commit-tree) carries the clone's own
-identity, often the owner's, so make commits through the helper or check their author before you
-push. A project without bots: act as the brief says, as before.
 ```
 
 ## The report it returns

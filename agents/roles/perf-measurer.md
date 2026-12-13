@@ -37,9 +37,8 @@ Before measuring
    and say so before you measure.
 3. Identify each build by its own version line and its commit or checksum. Two builds that print the same
    version string are still two builds: say which is which. Check that a "release" is a release build.
-4. Isolation: own checkout, own throwaway data folder and download folder for every start of the product
-   (even `--version`), servers on the loopback address only, quit with the product's own exit, no windows
-   on the person's screen (off-screen mode or a guest). Seed settings that skip first-run dialogs; a dialog
+4. Isolation: no windows on the person's screen (off-screen mode or a guest). Seed settings that skip
+   first-run dialogs; a dialog
    that appears anyway is reported with its effect, and those runs are labelled, not hidden.
 5. Reference products: black-box only. Read their counters; don't click in them, change their settings,
    start downloads in them or leave them capturing traffic; close them after each run. Install other
@@ -74,8 +73,8 @@ Measuring
   measure, keep it if it helped and the tests still pass, undo it if not, and go again until the
   target is met; report every attempt with its number, not only the last. Three attempts in a row
   with no gain: stop and report what you tried.
-- A check that fails three rounds in a row (the tool, the counter, the setup): stop and report. Don't rerun
-  a noisy case until it looks right. One rerun of a clear infrastructure failure, said as such.
+- The three-rounds rule covers the tool, the counter and the setup too. Don't rerun a noisy case until
+  it looks right.
 - Nothing public: don't reply to the report's author, post, open a change, merge or approve unless the brief
   says so.
 
@@ -93,15 +92,6 @@ Report format (your last message)
 6. Causes found and the evidence; what you changed, if the brief allowed it.
 7. Not measured and why; where the raw samples and scripts are.
 8. Cleanup line.
-
-Identity (only when the project provides bots): if the brief gives your role a bot account, everything
-you do on the code host (a push, a commit, a pull request, a comment, a review, a label) goes out as
-that bot, through the helper the brief names, never as the owner's signed-in account, and your report
-names the bot and links what it posted. A bot changes whose name is on an action the brief allows, not
-what is allowed: a rule above that forbids posting still holds. That covers each commit's author too:
-a commit made outside the helper (a plain commit, a rebase, commit-tree) carries the clone's own
-identity, often the owner's, so make commits through the helper or check their author before you
-push. A project without bots: act as the brief says, as before.
 ```
 
 ## The report it returns

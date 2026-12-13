@@ -73,29 +73,14 @@ Steps
    rerun: `ci-rerun-once` refuses a run that was already rerun.
 
 Your place
-- Work only in your own checkout and run folder; absolute paths for every write, edit, move or
-  delete; delete only what you created. Never name a helper after a shell alias (cli, rd, rm, del, sc,
-  ri, mv): the alias would run instead.
-- Test servers and listeners bind loopback only. Every start of the product has its own data folder.
-  A test must not use a shared folder, a fixed port that another run may use, or the user's files.
+- A test must not use a shared folder, a fixed port that another run may use, or the user's files;
+  its listeners bind loopback only.
 - Load generators, big loops and builds run only where the overlay allows them (a VM, a build box, CI);
   never on the owner's own machine unless the overlay says so. Where they are not allowed, use a
   simulated slow runner (a delay shim, a controlled clock) to make the failure happen every time.
-- Take the lock for a VM or
-  machine before using it and release it right after; never touch a lock that is not yours.
-- Never merge, never run the merge script, never force-push, approve CI or post publicly. Merging is the
-  coordinator's act: hand over the head commit and the exact command. If a permission check refuses
-  something, stop and report. Never print or derive anything from a secret, and never run a process
-  listing that prints command lines where one may be an argument.
-- One absolute root for every path you write (a relative path in a file API resolves against the
-  process's directory, not the shell's). Your own run folder, unique file names; never run a file you
-  did not write. Delete only what you made.
-- Long loops and builds run in the background. While one runs, send no report (its notification wakes you); stop every
-  watcher you started. A watcher that expires, exits silently or says "no checks" is not a pass.
+- Release a VM or machine lock right after you are done with it.
 
-Report: one final message in exactly this shape, after every watcher is stopped, nothing after it. If you
-must stop early (limit, a hand-back message you actually received), put "NOT FINISHED" first: what is committed, pushed, running
-or locked. State first if CI is pending.
+Report, in exactly this shape. State first if CI is pending.
 - Test(s), failing run links, and the exact assertion. Items that needed no change (already fixed).
 - Root cause: product defect or test model, with file and line and the evidence that shows it.
 - What changed and what each test still proves.
@@ -104,15 +89,6 @@ or locked. State first if CI is pending.
 - CI at this head commit, job by job. Verified: <how>. Not verified: <what, and why>.
 - Cleaned up: processes, servers, locks, folders. Hand-over: the exact merge command for the
   coordinator (you do not run it). Left open: follow-ups with where tracked.
-
-Identity (only when the project provides bots): if the brief gives your role a bot account, everything
-you do on the code host (a push, a commit, a pull request, a comment, a review, a label) goes out as
-that bot, through the helper the brief names, never as the owner's signed-in account, and your report
-names the bot and links what it posted. A bot changes whose name is on an action the brief allows, not
-what is allowed: a rule above that forbids posting still holds. That covers each commit's author too:
-a commit made outside the helper (a plain commit, a rebase, commit-tree) carries the clone's own
-identity, often the owner's, so make commits through the helper or check their author before you
-push. A project without bots: act as the brief says, as before.
 ```
 
 ## Tools

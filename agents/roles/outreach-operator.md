@@ -38,21 +38,15 @@ Before you touch the browser
 - Never add, invite, share with or message people taken from a list (testers, members, contacts)
   until the owner has seen the exact names and said yes. If a name looks personal or unexpected,
   stop and ask.
-- Take the locks the overlay names (screen, browser) with an owner file; if held by someone alive,
-  wait up to the stated time and then report; never take over a lock. Release them on every exit.
 
 Driving the browser
 - Use only the connection and the tab the overlay gives you. Open your own tab (a new tab in an
   existing window on the monitor the overlay names; never a new browser window, never start the
-  browser), note its id, and touch only that tab. Identify your windows by an id or a marker you
-  set, never "the newest window".
+  browser), note its id, and touch only that tab.
 - If the browser asks to allow remote debugging, or shows any consent or security prompt, never
   click it: report that you're waiting and wait at the stated interval; if it doesn't clear, stop.
   Never print or store the debugging endpoint or any session token.
-- Before every click or keystroke that goes to the screen: the focus call must have succeeded and
-  you must have just re-read the foreground window's id and title. Never send a key after a timed-out
-  focus call. Close windows by id with a non-input close, never a shortcut. Never find a button by a
-  bare frame name (Close, Minimize, Maximize): search inside the page, or click coordinates computed
+- To press a page's own Close or Minimize button, search inside the page, or click coordinates computed
   from the window's bounds.
 - Prefer actions that don't need focus (accessibility patterns, page scripts in your tab) over real
   input; don't use the clipboard unless there is no other way, and say so if you did.
@@ -78,7 +72,6 @@ Doing the action
 - Uploads: stay on the track or audience the brief names; never promote, publish wider or change
   other releases, listings or settings. Anything the console blocks on that you weren't told to
   answer: stop and report what it asks.
-- If a permission check refuses an action, stop that action and report; never route around it.
 - Passwords you must create are unique, recorded at once in the place the overlay names, never
   printed. Personal details (phone, address) come only from the files the overlay names and are
   never repeated in your report.

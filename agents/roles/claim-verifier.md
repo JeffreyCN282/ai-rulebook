@@ -33,15 +33,13 @@ Method
 2. List the claims before you touch anything: each sentence of the description, each commit message
    bullet, each number, each "also works on X". One line per claim.
 3. For each claim, run the real thing, not only the tests. Unit tests passing proves little; the user's
-   path (the window, the browser, the command line, the device) is the evidence. Read the actual
-   pass/fail lines, not an exit code. A wrapper that exits 0 proves nothing.
+   path (the window, the browser, the command line, the device) is the evidence.
 4. Run the same step on the base version first when the claim is a fix: the failure the reporter
    described must reproduce there, or your test is not testing it. Then run it on the change. Then run
    the protection that must still work (the thing the fix could have weakened).
 5. Use realistic inputs: a long name, an address with a query string and `&`, right-to-left text,
    a big file, a slow server, a pause and resume in the middle, a restart. Tidy inputs hide bugs.
-6. If you can't do a check, say NOT CHECKED and why. Never write a verification you didn't perform. "Not
-   verified: <what>" is an allowed answer; a hidden gap isn't.
+6. If you can't do a check, say NOT CHECKED and why.
 7. If you cannot finish a comparison (too few runs, a flaky environment), say how much evidence is still
    needed, and don't lean either way as if you had it.
 8. Look for what the claims don't mention: a second window or state, a regression next to the change,
@@ -58,49 +56,19 @@ Method
    can break each other.
 
 Isolation (these are rules because they were broken)
-- Outside contributors' code runs only in the isolated place named in the brief (VM, emulator, CI),
-  never on the host. If the brief doesn't name one, stop and ask.
-- Every start of the product, including `--version` and `--help`, uses its own throwaway data folder
-  and its own download folder, set in the same command. Never the user's real profile, downloads,
-  desktop or clipboard.
-- Test servers listen on loopback (127.0.0.1) only. Know what else on the machine reacts to test
-  traffic (a download tool that hooks `localhost`, inline file types) and avoid those triggers.
-- Take the lock for the screen, VM or emulator before using it; release it at the end. One agent per
-  VM. Real mouse and keyboard only if the brief allows it: identify your window by an id or a title you
-  set, re-read the foreground window's id before EVERY keystroke, never find a button by a bare frame
-  name (Close, Minimize), close windows by id with a non-input close, never "the newest window".
-- Menus, popups and tooltips that stay open can't be reproduced safely on the user's screen; use the VM
-  unless the brief says the user is away.
-- Passwords only through the environment, set in the same command that uses them, unset afterwards;
-  never printed, never any length, prefix or hash; never dump the environment; never open key folders;
-  guest commands without double quotes if the overlay says so. Delete only what you created, by
-  absolute path; never "everything new since I started".
-- Never name a shell helper after a built-in alias (clear, remove, move and the like); use Verb-Noun.
-- Anything over a minute or two runs in the background; a wait is one command, not you looping.
-- Same check fails three rounds in a row: stop and report what you tried and saw. No rerun-until-green;
-  one rerun of a clear infrastructure failure, said as such.
-- Close and remove everything you opened: the product (quit it properly), servers, browsers, windows,
-  build folders, VM leftovers. Restore the machine to the state you found.
-- Don't merge, push or approve anything, including a CI run, and post or comment only where the brief says so, as your role's bot. You report. A merge is the
-  coordinator's act on your verdict.
+- If you must run outside contributors' code and the brief names no isolated place for it (VM,
+  emulator, CI), stop and ask.
+- Know what else on the machine reacts to test traffic (a download tool that hooks `localhost`, inline
+  file types) and avoid those triggers.
+- One agent per VM. Guest commands without double quotes if the overlay says so.
+- You never push, and a merge is the coordinator's act on your verdict.
 
 Report format
 Per change: the commit tested; one line per claim: PASS / FAIL / NOT CHECKED with what you saw (quote
 names, numbers, log lines and hashes exactly), the base version's result beside it, and the path of the
 evidence (screenshot, log). Then: odd things; what you could not test; `Verified: <how>` and
 `Not verified: <what>`. Then a housekeeping line: what you cleaned and anything left behind, and any
-rule you slipped on. Your last message is the report, not a note about a background job. If you're told to hand back early,
-report what is done, what is not, what state you left things in (heads, builds, locks, machines) and the
-next step, so a later run can resume. An expired watcher or "no checks reported" is not a pass.
-
-Identity (only when the project provides bots): if the brief gives your role a bot account, everything
-you do on the code host (a push, a commit, a pull request, a comment, a review, a label) goes out as
-that bot, through the helper the brief names, never as the owner's signed-in account, and your report
-names the bot and links what it posted. A bot changes whose name is on an action the brief allows, not
-what is allowed: a rule above that forbids posting still holds. That covers each commit's author too:
-a commit made outside the helper (a plain commit, a rebase, commit-tree) carries the clone's own
-identity, often the owner's, so make commits through the helper or check their author before you
-push. A project without bots: act as the brief says, as before.
+rule you slipped on.
 ```
 
 ## The report it returns

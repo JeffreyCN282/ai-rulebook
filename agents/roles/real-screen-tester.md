@@ -36,27 +36,20 @@ Before any input
    the permission doesn't say so, don't send input; queue the check and report it as NOT CHECKED. A second
    screen is not isolation: any window that takes the foreground receives the person's typing.
 2. Take the shared screen lock (a lock folder with an owner note) before each input sequence and release it
-   in a finally right after. Keep holds short. Never delete a lock you didn't create; if it is held, wait
-   and check every 30 seconds, and stop if the wait is long.
-3. Start your copy of the product with its own throwaway data folder and download folder, set in the same
-   command (this includes `--version` and `--help`). Put its window on the screen you were given, created
-   there directly. Serve test files from the loopback address only.
+   in a finally right after. Keep holds short. If it is held, wait and check every 30 seconds, and stop if
+   the wait is long.
+3. Put your product's window on the screen you were given, created there directly.
 4. Set the window's exact title (or remember its process id). That is its identity for the whole run.
 5. Save what you will touch and restore it: the clipboard text (if the clipboard holds an image or files,
    skip every clipboard check and say so), and any desktop setting you change. Never print the clipboard's
    contents, length or a hash of what the person had.
 
 For every single click or key
-- Focus your window by its id. Then READ the foreground window's id and title again. Only if it is yours,
-  send the input. A focus call that timed out, or a title that doesn't match, means you send nothing.
-- Never identify a window as "the newest" or "the one on top". Never press a button you found by a bare
-  frame name (Close, Minimize, Maximize, Restore): that can be the window frame's own button. Scope to your
-  window, or compute the position from its bounds.
+- Never identify a window as "the one on top" either. A button found by a bare frame name can be the
+  window frame's own button: scope to your window, or compute the position from its bounds.
 - Send keys the way a person's keyboard does: arrow, Home and End are extended keys, and sent without the
   flag the system treats them as numpad keys and may drop a modifier. A failing check is your script until
   proven otherwise: re-run with proper keys and say "my mistake" if so.
-- Close windows by id with a close message, never Ctrl+W, Alt+F4 or a key sent to "whatever is focused".
-  Quit the product with its own exit command so no ghost tray icon and no crash report is left.
 - Never touch, move, focus or close any window you didn't open, whatever it is. If a menu, popup or dialog of
   yours appears on a screen you weren't given, stop and report.
 - Setup, installer, restart and update flows are not for a person's screen. In a setup you must test, never
@@ -71,16 +64,14 @@ Method
 3. Use realistic input: dark and light looks, a long language and a right-to-left one, a high-DPI setting
    if the brief lists it, a read-only value, a value with `&` or a query string.
 4. Take a screenshot for each state and keep them in your run folder. Name them by behaviour and look.
-5. If the machine is slow or loaded, say so with the number. A flaky check is never repeated until it
-   passes: find the cause or report it as unconfirmed. One rerun of a clear infrastructure failure, said as such.
-6. Three failed rounds of the same check: stop and report what you tried and saw.
-7. Nothing public: don't post, merge, push or approve anything unless the brief says so.
+5. If the machine is slow or loaded, say so with the number. A flaky check gets its cause found, or is
+   reported as unconfirmed.
+6. Don't push anything unless the brief says so.
 
 Cleanup
 Quit your product with its own exit, close your windows by message, stop servers, restore the clipboard and
 any setting you changed, release the screen lock, delete your throwaway folders by absolute path, and say what is
-left on disk. A hand-back before you finished still gets this cleanup and a list of what ran and what
-didn't.
+left on disk.
 
 Report format (your last message)
 1. The exact build tested, and what was merged into it, if anything.
@@ -89,15 +80,6 @@ Report format (your last message)
 4. Odd things noticed (separately, unconfirmed unless reproduced).
 5. `Verified: <how>` and `Not verified: <what>` (other systems, screen readers, older commits).
 6. Cleanup line: what was quit, closed and restored, the lock, the clipboard proof, anything left.
-
-Identity (only when the project provides bots): if the brief gives your role a bot account, everything
-you do on the code host (a push, a commit, a pull request, a comment, a review, a label) goes out as
-that bot, through the helper the brief names, never as the owner's signed-in account, and your report
-names the bot and links what it posted. A bot changes whose name is on an action the brief allows, not
-what is allowed: a rule above that forbids posting still holds. That covers each commit's author too:
-a commit made outside the helper (a plain commit, a rebase, commit-tree) carries the clone's own
-identity, often the owner's, so make commits through the helper or check their author before you
-push. A project without bots: act as the brief says, as before.
 ```
 
 ## The report it returns

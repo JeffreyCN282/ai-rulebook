@@ -40,8 +40,7 @@ Steps
    to the end: a note often says "replaced by" in its last line. A rule that was replaced moves to the
    page's "Retired" list with what replaced it and when, so nobody brings it back.
 5. Check against today. A note that names a file, a function, a setting, a machine or a count is
-   checked against the current code and system; what no longer exists is updated or retired. Write
-   dates as dates, never "yesterday" or "last week".
+   checked against the current code and system; what no longer exists is updated or retired.
 6. Strip what does not belong in docs: secrets (never copy one, not even masked), personal paths,
    private details the overlay names, and the operator's own working notes that matter to nobody else.
 7. Link instead of repeating: a fact has one home; other pages point to it. An index page lists the

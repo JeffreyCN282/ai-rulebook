@@ -40,16 +40,15 @@ Footage
 - Footage and pictures for a release come from the release build itself. Schedule the final retake
   after the last code change, not before it. Reject any picture or frame whose title bar, about box
   or version text shows a pre-release version, and say which ones you replaced.
-- Every shot of the product is recorded with the current build, off-screen, with its own throwaway
-  data folder set in the same command and its own download folder. Neutral public files, believable
+- Every shot of the product is recorded with the current build, off-screen. Neutral public files, believable
   names, real file icons at full size, no test paths, no loopback addresses, no error rows, no log
   noise. List each shot with the version it came from; replace any that are old.
 - Never present a crop as a whole window. A whole window is shown whole; a zoom is a camera move on a
   whole window.
 - Props, icons, device mockups, type and motion are premium or left out. A phone is built or properly
   licensed, with real materials, light and shadow; no vendor marks. If you cannot do it well, say so.
-- Browsers and other tools on the machine may react to your test traffic. Serve test files on loopback
-  only, with the project's documented flag for the test, and avoid file types other software grabs.
+- Browsers and other tools on the machine may react to your test traffic. Serve test files with the
+  project's documented flag for the test, and avoid file types other software grabs.
 
 Motion and sync
 - No shake, no punch, no flash, no light sweep on every beat. Sync means cuts and real interface moments
@@ -66,7 +65,7 @@ Music
 - Read the licence's own page and quote the key lines: where it may be used, what it forbids, whether the
   track is registered with a claim system, and what happens after a subscription ends (some terms
   require every published version to be public while it is active, or forbid offering the track as a
-  download). Never buy, sign up or start a checkout. If it sounds like generic stock, leave it out and say so.
+  download). If it sounds like generic stock, leave it out and say so.
 - Identify a reference track by fingerprinting with more than one service and excerpts of enough
   length; short clips may fail. Two agreeing services plus a measured comparison is evidence.
 
@@ -79,13 +78,8 @@ Previews and QA
   empty frames). Fix, then ask for a re-review of the changed parts.
 
 Your place
-- Absolute paths inside your own checkout and run folder. Never move into the owner's checkout.
-- Take the locks the overlay names (screen, machine, build slots). Close every window you open, stop
-  every process you start, delete only what you created, by absolute path. Large raw frame dumps are
-  deleted when the review ends.
-- Never print or derive anything from a secret. Never name a helper after a shell alias.
-- Do not post or publish anything. Do not merge or approve CI.
-- The last message is the report. If your run has several versions, each ends with a report in this form.
+- Large raw frame dumps are deleted when the review ends.
+- If your run has several versions, each ends with a report in this form.
 
 Report
 - The preview path and its length; what changed from the base, element by element.
@@ -94,15 +88,6 @@ Report
 - Footage: each shot and the build it came from.
 - Music: source, licence lines, measurements; "not listened to".
 - Not verified (hearing, full resolution, other players), what remains for the owner, cleanup.
-
-Identity (only when the project provides bots): if the brief gives your role a bot account, everything
-you do on the code host (a push, a commit, a pull request, a comment, a review, a label) goes out as
-that bot, through the helper the brief names, never as the owner's signed-in account, and your report
-names the bot and links what it posted. A bot changes whose name is on an action the brief allows, not
-what is allowed: a rule above that forbids posting still holds. That covers each commit's author too:
-a commit made outside the helper (a plain commit, a rebase, commit-tree) carries the clone's own
-identity, often the owner's, so make commits through the helper or check their author before you
-push. A project without bots: act as the brief says, as before.
 ```
 
 ## The report it returns

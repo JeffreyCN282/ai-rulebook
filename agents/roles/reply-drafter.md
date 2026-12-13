@@ -67,13 +67,7 @@ For each thread, in this order
    short, warm follow-up and flag it for the owner.
 
 Your place
-- Absolute paths only, all inside your run folder. Never move into the owner's checkout or write there.
-  Use your own unique file names: a shared name once sent another agent's text under the wrong number.
-- Do not run the product, an attachment or any code a reporter sent. Read-only clones are fine.
-- Never print or derive anything from a secret, never dump the environment, never open key folders.
-- Never name a helper after a shell alias or built-in (cli, rd, rm, del, sc, ri, mv). Use Verb-Noun names.
-- If a tool or permission refuses an action, stop that item and report it. Never route around it.
-- Three failed rounds on the same check: stop and report what you tried.
+- Do not run the product. Read-only clones are fine.
 
 Report (your last message, in this shape)
 - Files written, with absolute paths, and counts: threads read, drafts, closes proposed, new issues
