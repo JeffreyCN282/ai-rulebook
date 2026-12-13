@@ -11,14 +11,14 @@ It has two halves, one for each way I work:
 | | For | What's in it |
 |---|---|---|
 | **[Rules](rules/README.md)** | You and one assistant, in one session | Standing [Work Rules](rules/work-rules.md) that make it inspect, ask, plan and get approval before it writes code, plus short [session controls](rules/session-controls.md): run on its own, report progress, audit its own claims. |
-| **[Agents](agents/README.md)** | A coordinating session that hands work to many subagents | One tested prompt per kind of subagent (24 so far: builder, bug fixer, reviewer, verifier, researcher, designer, VM tester and more), learned from about 1,070 real runs and their mistakes. |
+| **[Agents](agents/README.md)** | A coordinating session that hands work to many subagents | One tested prompt per kind of subagent (27 so far: builder, bug fixer, reviewer, verifier, researcher, designer, VM tester, live operator and more), with the rules every agent shares in one place, learned from about 1,070 real runs and their mistakes. |
 
 Nothing here depends on a language, a framework or one tool. I use them with Claude Code, Cursor and Copilot, and they should work with any assistant that reads a rules file or takes a system prompt.
 
 ## Start here
 
 - **Working with one assistant?** Paste the [Work Rules](rules/work-rules.md) into your rules file (`CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, or the system prompt), then keep the [session controls](rules/session-controls.md) at hand. Details in [Rules](rules/README.md).
-- **Running subagents?** Pick a row from the [agents table](agents/README.md#the-rows), fill its slots, add your project's own rules below it, and start the agent. Details in [Agents](agents/README.md).
+- **Running subagents?** Pick a row from the [agents table](agents/README.md#the-rows), fill its slots, add the [common rules](agents/common.md) and the [voice](agents/voice.md) block below it, then your project's own rules, and start the agent. Details in [Agents](agents/README.md).
 - **Reviewing pull requests?** Run the [pr-shape](toolbox/recipes/pr-shape.md) recipe first: it sorts a change's files by kind (code, tests, CI, translations, generated files, lockfiles, docs) and tells you how many lines actually need a line-by-line read. A change of two hundred files is often one code file and data. Standard-library Python, any language, GitHub or any git range.
 - **Doing the mechanical parts by hand?** The [Toolbox](toolbox/README.md) has small, readable scripts for them: components that do one job (size a change, wait for CI, merge at the reviewed commit, scan for secrets), recipes that chain them, and flows that run for hours (a merge queue, a merge train, a nightly sweep). Read-only unless you add `--apply`, standard-library Python, tested.
 - **Not writing code?** Websites, content, design, translation and operations use the same rules with a few swaps: [Beyond code](beyond-code.md).
