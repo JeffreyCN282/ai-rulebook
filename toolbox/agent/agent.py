@@ -20,7 +20,8 @@ Tools: list_dir, read_file, search always; write_file and edit_file with --allow
 --allow-cmd NAME (no shell); fetch_url with --allow-fetch. A role never turns a tool on.
 
 Reads: the workspace (through the tools), --task-file, --system-file, --slots, the role's files, the key.
-Changes: files in the workspace only with --allow-write; the --transcript file (inside the workspace).
+Changes: files in the workspace only with --allow-write, and only files the model read first; the
+--transcript file (inside the workspace, hidden from the model's file tools).
 Calls: POST <base-url>/chat/completions; with --allow-fetch, the pages the model asks for; the
 programs named with --allow-cmd. The key goes only into the API request's Authorization header.
 Exit codes: 0 answered (or --list-roles), 1 a cap was hit, 2 bad command line, no key or an
@@ -110,6 +111,7 @@ def check_setup(args):
             args.transcript = toolset.folder.resolve(args.transcript)
         except Refused as refusal:
             raise Usage(f"--transcript: {refusal}")
+        toolset.folder.hide(args.transcript)  # the model's tools act as if the record did not exist
     return toolset
 
 

@@ -36,7 +36,8 @@ def list_dir(folder, path="."):
     full = folder.resolve(path)
     if not os.path.isdir(full):
         raise Refused(f"'{path}' is not a folder")
-    names = sorted(os.listdir(full))
+    names = sorted(name for name in os.listdir(full)
+                   if not folder.is_hidden(os.path.realpath(os.path.join(full, name))))
     lines = [name + ("/" if os.path.isdir(os.path.join(full, name)) else "") for name in names[:LIST_CAP]]
     if len(names) > LIST_CAP:
         lines.append(f"[{len(names) - LIST_CAP} more entries not shown]")
@@ -47,10 +48,12 @@ def read_file(folder, path, offset=1, limit=READ_LINES):
     """Numbered lines 'N|text' from `offset`; a last line with next_offset when there is more."""
     if not (isinstance(offset, int) and isinstance(limit, int) and offset >= 1 and limit >= 1):
         raise Refused("offset and limit must be whole numbers from 1")
-    lines = text_file(folder, path)[1].splitlines()
+    full, text = text_file(folder, path)
+    folder.remember(full)
+    lines = text.splitlines()
     shown, size = [], 0
     for number in range(offset, min(len(lines), offset + limit - 1) + 1):
-        line = f"{number}|{lines[number - 1][:OUT_LINE]}"
+        line = f"{number}|{long_line(lines[number - 1])}"
         size += len(line.encode("utf-8")) + 1
         if size > OUT_BYTES - 200 and shown:  # stop before the output limit would cut it
             break
@@ -59,6 +62,17 @@ def read_file(folder, path, offset=1, limit=READ_LINES):
     if following <= len(lines):
         shown.append(f"[next_offset: {following}; the file has {len(lines)} lines]")
     return "\n".join(shown) or f"(no lines from {offset}: the file has {len(lines)} lines)"
+
+
+def long_line(line):
+    """A line within OUT_LINE: a longer one keeps its start and its end, and says how much is cut
+    between (a one-line JSON file's last field is often the one asked for)."""
+    keep = OUT_LINE - 200  # room for the marker and the line number: fence() cuts at OUT_LINE
+    if len(line) <= keep:
+        return line
+    head = keep * 2 // 5
+    return (line[:head] + f" [... {len(line) - keep} of this line's {len(line)} characters cut; "
+            "search for a word to see that part ...] " + line[head - keep:])
 
 
 def files_under(folder, top):
@@ -71,7 +85,8 @@ def files_under(folder, top):
                             and folder.inside(os.path.realpath(os.path.join(parent, name))))
         for name in sorted(files):
             full = os.path.realpath(os.path.join(parent, name))
-            if folder.inside(full) and os.path.isfile(full) and os.path.getsize(full) <= SEARCH_FILE_CAP:
+            if (folder.inside(full) and not folder.is_hidden(full) and os.path.isfile(full)
+                    and os.path.getsize(full) <= SEARCH_FILE_CAP):
                 yield full
 
 
@@ -98,9 +113,11 @@ def write_file(folder, path, content):
     full = folder.resolve(path)
     if os.path.isdir(full):
         raise Refused(f"'{path}' is a folder")
+    folder.check_known(full, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8", newline="") as handle:
         handle.write(content)
+    folder.remember(full)
     return f"wrote {len(content)} characters to {folder.show(full)}"
 
 
@@ -109,6 +126,7 @@ def edit_file(folder, path, old, new):
     if not (isinstance(old, str) and isinstance(new, str) and old):
         raise Refused("old and new must be text, and old must not be empty")
     full, text = text_file(folder, path)
+    folder.check_known(full, path)
     starts = [match.start() for match in re.finditer(re.escape(old), text)]
     if len(starts) > 1:
         lines = ", ".join(str(text.count("\n", 0, start) + 1) for start in starts[:10])
@@ -117,6 +135,7 @@ def edit_file(folder, path, old, new):
         raise Refused("'old' was not found. The closest part of the file now:\n" + closest(text, old))
     with open(full, "w", encoding="utf-8", newline="") as handle:
         handle.write(text.replace(old, new, 1))
+    folder.remember(full)
     return f"replaced 1 match in {folder.show(full)}"
 
 

@@ -1,7 +1,9 @@
 """safety: the checks every path and every tool result goes through.
 
 - Folder keeps paths inside the workspace: '..', control characters and network or device paths
-  are refused, and the real path (links, junctions and short names followed) must be inside.
+  are refused, and the real path (links, junctions and short names followed) must be inside. It
+  also hides the run's own transcript, and remembers which files the model has read, so that it
+  never changes a file it has not seen (or one that changed since).
 - fence() strips chat-template tokens from a tool's output, cuts it to size and marks it as data.
 - OPENER is the one HTTP opener: it follows no redirect on its own and keeps no cookies.
 
@@ -62,6 +64,33 @@ class Folder:
 
     def __init__(self, root):
         self.root = os.path.realpath(root)
+        self.hidden = set()  # real paths the tools act as if they did not exist (the transcript)
+        self.known = {}  # real path -> (size, mtime) of each file as the model last read or wrote it
+
+    def hide(self, full):
+        self.hidden.add(os.path.normcase(full))
+
+    def is_hidden(self, full):
+        return os.path.normcase(full) in self.hidden
+
+    @staticmethod
+    def stamp(full):
+        status = os.stat(full)
+        return status.st_size, status.st_mtime_ns
+
+    def remember(self, full):
+        """The model has seen this file as it is now (it read or wrote it)."""
+        self.known[os.path.normcase(full)] = self.stamp(full)
+
+    def check_known(self, full, path):
+        """Refused unless the model read this existing file, and it has not changed since."""
+        if not os.path.isfile(full):
+            return
+        seen = self.known.get(os.path.normcase(full))
+        if seen is None:
+            raise Refused(f"read '{path}' with read_file before you change it")
+        if seen != self.stamp(full):
+            raise Refused(f"'{path}' changed since you last read it; read it again before you change it")
 
     def inside(self, path):
         try:  # whole path parts are compared, so /work2 is not inside /work; case-blind on Windows
@@ -82,6 +111,8 @@ class Folder:
         full = os.path.realpath(os.path.join(self.root, path))  # links, junctions, short names followed
         if not self.inside(full):
             raise Refused(f"'{path}' is outside the workspace")
+        if self.is_hidden(full):
+            raise Refused(f"'{path}' is the run's own record, not part of the work")
         return full
 
     def show(self, full):

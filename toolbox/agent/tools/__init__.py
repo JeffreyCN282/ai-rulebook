@@ -30,11 +30,13 @@ TOOLS = {
                           ["pattern"], pattern=("string", "a Python regular expression"),
                           path=("string", "a folder or file relative to the workspace; default '.'"))),
     "write_file": ("--allow-write", spec(
-        "write_file", "Write a whole text file in the workspace (to change part of a file, use edit_file).",
+        "write_file", "Write a whole text file in the workspace (to change part of a file, use edit_file). "
+                      "An existing file must be read with read_file first.",
         ["path", "content"], path=("string", "a file relative to the workspace"),
         content=("string", "the whole new content of the file"))),
     "edit_file": ("--allow-write", spec(
-        "edit_file", "Replace one exact piece of a text file. 'old' must match exactly once.",
+        "edit_file", "Replace one exact piece of a text file you have read with read_file. "
+                     "'old' must match exactly once.",
         ["path", "old", "new"], path=("string", "a file relative to the workspace"),
         old=("string", "the exact text to replace, with enough lines around it to be unique"),
         new=("string", "the text to put in its place"))),

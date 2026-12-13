@@ -32,6 +32,23 @@ class Reading(AgentCase):
         self.assertEqual(self.tools.call("search", {"pattern": "line 1\\d"}), "long.txt:10: line 10")
         self.assertEqual(self.tools.call("list_dir", {}), "long.txt\nnotes.txt")
 
+    def test_a_long_line_keeps_its_start_and_its_end(self):
+        self.write(os.path.join(self.workspace, "one.json"), '{"body": "' + "x" * 5000 + '", "title": "The end"}')
+        shown = self.tools.call("read_file", {"path": "one.json"})
+        self.assertTrue(shown.startswith('1|{"body": "xxx'))
+        self.assertTrue(shown.endswith('"title": "The end"}'))
+        self.assertIn("characters cut; search for a word to see that part", shown)
+        self.assertLess(len(shown), 2000)  # under the fence's line limit, so the end survives it
+
+    def test_the_transcript_is_hidden_from_every_file_tool(self):
+        record = os.path.join(self.workspace, "run.jsonl")
+        self.write(record, "secret plan\n")
+        self.tools.folder.hide(os.path.realpath(record))
+        self.assertEqual(self.tools.call("list_dir", {}), "long.txt\nnotes.txt")
+        self.assertEqual(self.tools.call("search", {"pattern": "secret plan"}), "no match")
+        with self.assertRaisesRegex(Refused, "the run's own record"):
+            self.tools.call("read_file", {"path": "RUN.jsonl" if os.name == "nt" else "run.jsonl"})
+
 
 class Writing(AgentCase):
     def setUp(self):
@@ -39,6 +56,25 @@ class Writing(AgentCase):
         self.tools = Toolset(self.workspace, allow_write=True)
         self.code = os.path.join(self.workspace, "code.py")
         self.write(self.code, "def one():\n    return 1\n\ndef two():\n    return 1\n")
+        self.tools.call("read_file", {"path": "code.py"})
+
+    def test_a_file_must_be_read_before_it_changes(self):
+        fresh = Toolset(self.workspace, allow_write=True)
+        for name, arguments in (("edit_file", {"path": "code.py", "old": "one", "new": "uno"}),
+                                ("write_file", {"path": "code.py", "content": "gone"})):
+            with self.assertRaisesRegex(Refused, "read 'code.py' with read_file before you change it"):
+                fresh.call(name, arguments)
+        with open(self.code, encoding="utf-8") as handle:
+            self.assertTrue(handle.read().startswith("def one()"))
+        self.assertIn("wrote", fresh.call("write_file", {"path": "brand-new.txt", "content": "a new file is fine"}))
+        self.assertIn("replaced", fresh.call("edit_file", {"path": "brand-new.txt", "old": "fine", "new": "ok"}))
+
+    def test_a_file_changed_since_it_was_read_must_be_read_again(self):
+        self.write(self.code, "def one():\n    return 11\n")  # changed outside the tools (e.g. by a program)
+        with self.assertRaisesRegex(Refused, "changed since you last read it"):
+            self.tools.call("edit_file", {"path": "code.py", "old": "11", "new": "12"})
+        self.tools.call("read_file", {"path": "code.py"})
+        self.assertIn("replaced", self.tools.call("edit_file", {"path": "code.py", "old": "11", "new": "12"}))
 
     def test_write_is_off_without_allow_write(self):
         with self.assertRaisesRegex(Refused, "write_file is off"):
