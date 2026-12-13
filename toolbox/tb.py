@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""tb: one entry point for the toolbox. Lists every component, recipe and flow with one line on what
-it does and its commands, shows a piece's whole help, and runs a piece by its name.
+"""tb: one entry point for the toolbox. Lists every component, recipe, flow and agent with one line on
+what it does and its commands, shows a piece's whole help, and runs a piece by its name.
 
 Usage
   python -I toolbox/tb.py list                    every piece: kind, name, one line
@@ -25,16 +25,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "components"))  # lib/ (for the shell finder), even under `python -I`
 from lib.common import posix_shell  # noqa: E402
 KINDS = (("component", "components", ".py"), ("recipe", "recipes", ".sh"), ("flow", "flows", ".py"))
+AGENT = ("agent", "mini-agent", os.path.join(HERE, "agent", "agent.py"))  # one program in several files
 
 
 def pieces():
-    """[(kind, name, path)] of every piece, components first, each kind sorted by name."""
+    """[(kind, name, path)] of every piece, components first, each kind sorted by name; the agent last."""
     found = []
     for kind, folder, extension in KINDS:
         for name in sorted(os.listdir(os.path.join(HERE, folder))):
             if name.endswith(extension) and not name.startswith("_"):
                 found.append((kind, name[:-len(extension)], os.path.join(HERE, folder, name)))
-    return found
+    return found + [AGENT]
 
 
 def doc_of(path):

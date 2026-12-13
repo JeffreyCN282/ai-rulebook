@@ -54,6 +54,10 @@ class Index(unittest.TestCase):
     def test_flows_table_matches_the_folder(self):
         self.check("Flows", "flows", ".py")
 
+    def test_agent_table_lists_the_agent_and_its_page(self):
+        self.assertEqual(table_rows(self.text, "Agent"), {"mini-agent": "agent/README.md"})
+        self.assertTrue(os.path.exists(os.path.join(TOOLBOX, "agent", "agent.py")))
+
     def test_every_recipe_and_flow_has_its_page(self):
         for folder, extension in (("recipes", ".sh"), ("flows", ".py")):
             for name in names_in(folder, extension):

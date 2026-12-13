@@ -30,6 +30,14 @@ python toolbox/components/ci-runs-for-commit.py <sha> | python toolbox/component
 python toolbox/components/pr-files.py 123 | python toolbox/components/files-by-kind.py --format text
 ```
 
+Beside the three kinds sits one small **agent** ([agent/](agent/)): [mini-agent](agent/README.md)
+hands a task to any model you give it (a free or cheap one through OpenRouter, or any
+OpenAI-compatible endpoint), with tools that cannot leave one folder, and can take on any role of the
+rulebook. **Saving tokens:** it takes the mechanical, repetitive or bulk work off an expensive main
+agent. The two rules above do not fit it: running it is the action, and its output is the model's
+answer in plain text. Its writes, programs and web reads are off unless you allow them, and it is the
+one piece that talks to a network service other than `git` and `gh` (see the promise below).
+
 ## The promise
 
 Every piece here keeps these rules. If one doesn't, that is a bug.
@@ -37,12 +45,16 @@ Every piece here keeps these rules. If one doesn't, that is a bug.
 1. **Plain code.** One file per piece, plus a small shared [components/lib/](components/lib/) of
    helpers. Python 3.9 or newer, standard library only. No pip, no downloads, no minified or
    generated code, no `eval` or `exec`, no `shell=True`, no encoded blobs. Recipes are short POSIX
-   `sh` files.
+   `sh` files. The agent is the one program in several files (one job each, in
+   [agent/](agent/)).
 2. **Read-only by default.** See above. Each piece's `--help` and its doc say what `--apply` does.
 3. **Network only through `git` and `gh`.** Never raw HTTP, never telemetry. Each doc says what the
-   piece calls.
+   piece calls. One exception, by design: [mini-agent](agent/README.md) sends its requests to the
+   one model API you name with `--base-url` and, only with `--allow-fetch`, reads the public pages
+   its model asks for.
 4. **No secrets out.** No piece reads, prints or logs secrets or environment variables. The secret
-   scanner reports file, line and the kind of match, never the value.
+   scanner reports file, line and the kind of match, never the value. The agent reads one secret,
+   its API key, only to put it in the request's Authorization header, and never prints it.
 5. **Readable.** Each piece has a docstring (what, why, usage, examples, what it touches), comments
    on every step that isn't obvious, short functions, clear names and a working `--help`. The
    `--help` text is the canonical doc; the pages in [docs/](docs/) add real output.
@@ -166,6 +178,16 @@ In [flows/](flows/), each a Python driver with its page beside it. They log one 
 | [main-red](flows/main-red.md) | When the main branch's CI is red: the first red run, the pull request before it, the failing jobs and their errors; holds the merge line. | the merge line's hold file | events | `--apply`: the hold file only |
 | [infra-rerun](flows/infra-rerun.md) | Reruns a failed run once, only when every failed job looks like infrastructure, and writes it down; a real failure is never rerun. | `--run ID` or `--sha` | events; the rerun log | `--apply`: reruns, the log |
 | [flaky-test-hunt](flows/flaky-test-hunt.md) | Runs one test command many times and measures its failure rate, keeping each failing run's output. | a command, `--runs` or `--time-limit` | events; a JSON Lines file | `--apply`: runs it, the file |
+
+## Agent
+
+In [agent/](agent/): the program (`agent.py` and one small file per part, no `lib/`, so the folder
+can be copied as it is) and its page, [agent/README.md](agent/README.md): what it is, when to use it
+and when not. It has its own exit codes, listed there.
+
+| Agent | What it does | Inputs | Outputs | Changes |
+|---|---|---|---|---|
+| [mini-agent](agent/README.md) | Runs a task or a rulebook role with any model behind an OpenAI-compatible chat API (OpenRouter by default), with tools confined to one folder: list, read and search; only when allowed, write and edit files, run named programs without a shell, read public web pages. | `--model`, a key file or variable, a task or `--role`, `--workspace` | the model's answer; a summary line on standard error | only with `--allow-write`: files in the workspace; the `--transcript` file |
 
 ## Exit codes
 

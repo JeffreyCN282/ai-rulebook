@@ -60,6 +60,10 @@ brief names the toolbox pieces and recipes the agent may run, and each row says 
 them. Agents run pieces in their default dry-run mode unless the brief says otherwise; `--apply` stays the
 coordinator's call for anything that merges, comments, cancels or approves.
 
+**Saving tokens:** run a row with the [mini-agent](../toolbox/agent/README.md) on a cheap model
+(`--role NAME` fills the row's prompt from its slots). It suits the mechanical, bulk passes a main
+agent then checks; never secrets, private material or final judgement.
+
 ## The rows
 
 <!-- rows:start -->

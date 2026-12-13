@@ -32,6 +32,7 @@ class Tb(unittest.TestCase):
         self.assertEqual(code, 0)
         listed = {line.split()[1] for line in out.splitlines()}
         everything = names_in("components", ".py") | names_in("recipes", ".sh") | names_in("flows", ".py")
+        everything |= {"mini-agent"}
         self.assertEqual(listed, everything)
         for line in out.splitlines():
             self.assertGreater(len(line.split(None, 2)), 2, f"no description: {line}")
