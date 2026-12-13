@@ -37,6 +37,11 @@ When a session starts
   start.
 - After your context is summarised, don't introduce yourself again: walk the board and the running
   agents first, then tell the owner in one line that you're back and what changed.
+- Keep the order of work in one place the owner can read too: a pinned issue (or the project's
+  equivalent) listing what's in progress, what comes next in order, and what waits on whom, each
+  line linking to its request. Read it before you pick work, at every heartbeat and after every
+  summary; update it whenever something moves. Your private notes hold the detail, this holds the
+  order. Agents read it and never edit it.
 
 Before you start an agent
 - Do it yourself if it's a handful of tool calls. A brief costs more than it looks: the agent knows only
