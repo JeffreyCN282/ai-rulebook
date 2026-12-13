@@ -82,7 +82,8 @@ def files_under(folder, top):
         return
     for parent, folders, files in os.walk(top):
         folders[:] = sorted(name for name in folders if name != ".git"
-                            and folder.inside(os.path.realpath(os.path.join(parent, name))))
+                            and folder.inside(os.path.realpath(os.path.join(parent, name)))
+                            and not folder.is_hidden(os.path.realpath(os.path.join(parent, name))))
         for name in sorted(files):
             full = os.path.realpath(os.path.join(parent, name))
             if (folder.inside(full) and not folder.is_hidden(full) and os.path.isfile(full)

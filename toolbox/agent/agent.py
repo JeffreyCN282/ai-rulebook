@@ -90,24 +90,29 @@ def parse_args(argv):
     return args
 
 
-def check_setup(args):
-    """Every check that needs no network and no key value; returns the run's tools."""
-    if not os.path.isdir(args.workspace):
-        raise Usage(f"--workspace {args.workspace} is not a folder")
+def check_api(args, folder):
+    """The base URL and the key's place, checked without reading the key (swarm.py uses it too)."""
     url = urllib.parse.urlsplit(args.base_url)
     if url.scheme not in ("https", "http") or not url.hostname:
         raise Usage("--base-url must be an http or https URL")
     if url.scheme == "http" and url.hostname not in LOOPBACK:
         raise Usage("--base-url over plain http is allowed only to this computer (127.0.0.1): the key would travel unencrypted")
-    toolset = Toolset(args.workspace, args.allow_write, args.allow_cmd, args.cmd_seconds, args.key_env,
-                      args.allow_fetch, args.allow_host)
     if args.key_file:
         if not os.path.isfile(args.key_file):
             raise Usage("--key-file is not a file")
-        if toolset.folder.inside(os.path.realpath(args.key_file)):
+        if folder.inside(os.path.realpath(args.key_file)):
             raise Usage("--key-file is inside --workspace, where the model could read it")
     elif args.key_env not in os.environ:
         raise Usage(f"the environment variable {args.key_env} is not set")
+
+
+def check_setup(args):
+    """Every check that needs no network and no key value; returns the run's tools."""
+    if not os.path.isdir(args.workspace):
+        raise Usage(f"--workspace {args.workspace} is not a folder")
+    toolset = Toolset(args.workspace, args.allow_write, args.allow_cmd, args.cmd_seconds, args.key_env,
+                      args.allow_fetch, args.allow_host)
+    check_api(args, toolset.folder)
     if args.transcript:
         try:
             args.transcript = toolset.folder.resolve(args.transcript)

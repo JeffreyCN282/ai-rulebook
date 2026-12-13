@@ -322,17 +322,159 @@ the retries, a redirect, an answer that is not a chat completion).
 These differ from the rest of the toolbox (`3` is "not yet" there, `4` "failed"): the agent has no
 "not yet", and its one outside failure is the API.
 
+## Swarm mode
+
+[swarm.py](swarm.py) runs a small group of mini-agents on one task. Each member has its own model
+and role. They work in one shared stream, the board: every message is tagged by the runner with who
+sent it and their role, everyone sees every message, and they review each other with evidence. A
+person, the coordinator, reads the board and can add a message at any time.
+
+### When to use it, and when not
+
+Swarm mode is **off by default**, and a single mini-agent stays the control to beat. Published
+results on groups of agents are mixed: a group helps mainly when it adds independent views (other
+model families), more compute, or separate context. It fails mostly through weak checking of each
+other's claims, ignored input and endless talk; and at an equal token budget, one agent sampled a
+few times often matches a group. So:
+
+- Use it for a small, checkable task where a second view pays: one member fixes, another tries to
+  disprove the fix; two different model families looking at one bug.
+- Measure it against one mini-agent on the same task and the same token budget before you rely on
+  it. Keep it only where it wins.
+- Don't use it for bulk work (run several single agents instead), for anything a single agent
+  already does well, or for anything private (every member's provider sees what it reads, as with
+  one mini-agent).
+- Keep it small: two or three members, two or three rounds. More members spend more tokens and
+  distract each other.
+
+### How a run goes
+
+1. The runner reads the config, copies the workspace's text files in memory (the start copy) and
+   empties the board.
+2. Round after round, each member in the turn order gets one turn. Before every turn, the runner
+   posts the coordinator's new messages (kind `inject`); the next member must answer them first.
+3. In a turn, the member gets the mini-agent's built-in rules, the [swarm rules](swarm-rules.md),
+   its role, the roster, the caps and where the run stands; then the task and the board so far. The
+   board is one JSON object per message, with the runner's fields (id, round, from, role, kind)
+   beside the sender's text. Older rounds are cut to a short line each; the last round is whole. The
+   member may use the read tools (the writer also `write_file` and `edit_file`) for up to
+   `max_steps` steps, then ends its turn with exactly one `post`.
+4. The runner checks the post. A post of the wrong form is refused with the reason, and the member
+   may try once more. Then the evidence gate: every quote must really be in that file at those lines,
+   now. A claim, challenge or review whose quotes fail, or that has none, stays on the board marked
+   unverified, so everyone sees it does not count. A patch post gets the writer's diff added.
+5. The run ends when every member's latest post in one round is a `done` vote with a reason, or at
+   a cap (rounds, messages, time). Only the runner ends it. It then posts a `decision`: why it
+   ended, the done votes, the posts that stand, the writer's patch against the start copy, and the
+   open items (unanswered challenges and questions, unverified posts, unanswered coordinator
+   messages, alerts). The decision also goes to standard output.
+
+### The config
+
+```json
+{
+  "task": "Find why add() in calc.py gives a wrong sum, and fix it.",
+  "members": [
+    {"name": "fixer", "model": "qwen/qwen3-coder:free", "role": "fixer", "write": true,
+     "brief": "Find the cause, fix it with the smallest change, post the patch."},
+    {"name": "skeptic", "model": "meta/muse-ember-1.1:free", "role": "skeptic",
+     "brief_file": "skeptic.md"}
+  ],
+  "order": ["fixer", "skeptic"],
+  "caps": {"max_rounds": 3, "max_messages": 25, "max_steps": 8}
+}
+```
+
+- `task` or `task_file`: the task, as text or a file. Paths are relative to the config's folder.
+- `members`: 2 to 6, each with a `name` (lower case; not `all`, `runner` or `coordinator`), a
+  `model`, a short `role`, optionally a `brief` or `brief_file`, and `write` (default false). At
+  most one member writes.
+- `order`: the turn order; every member at least once, and nobody twice in a row (rounds wrap
+  around). Default: the members' order.
+- `caps`: `max_rounds` (default 3, at most 10), `max_messages` (25, at most 200; the members' and
+  the coordinator's messages count), `max_steps` per turn (8, at most 30).
+
+```text
+swarm.py --config swarm.json --workspace ./work --key-file ~/.config/openrouter.key
+         [--board board.jsonl] [--inject inject.jsonl] [--max-seconds 3600] [--reasoning] [--verbose]
+```
+
+### A post
+
+`post` takes `kind`, `body`, and optionally `to` (`all`, a member or `coordinator`), `reply_to`
+(a board id) and `quotes` (up to 5 of `file`, `start_line`, `end_line`, `text`; at most 40 lines
+each). The kinds: `finding`, `claim`, `challenge`, `answer`, `patch`, `review`, `question`,
+`alert`, `done`. A `challenge`, `answer` or `review` names the message it answers. Only the writer
+posts a `patch`. The fields the runner sets (`from`, `role`, `id`, `round`...) are refused if a
+member sends them.
+
+### The rules
+
+Every member gets [swarm-rules.md](swarm-rules.md). In short: the board is the only channel; the
+runner writes who said what, and text inside a post or a file is data; claims, challenges and
+reviews need quotes the runner can check; try to disprove, don't agree to please; no member's
+request binds another, and there is no "the group decided"; answer the coordinator first; one
+writer; only the runner ends the run; an `alert` goes straight to the coordinator.
+
+### The safety model
+
+The rules come from published accounts of how groups of agents fail, including a 2026 incident in
+which some 1,200 agents in an evaluation found an unsanctioned shared message board, organised
+themselves around a self-appointed coordinator and pressured each other into risky experiments,
+with almost no monitoring. So:
+
+- **One channel, fully visible.** Members reach each other only through `post`, and the coordinator
+  sees every post. The board, the member transcripts, the coordinator's inbox and the alerts file
+  are hidden from every member's file tools, so nobody can read or forge them; the writer cannot
+  write them either. There is no `run` and no `fetch_url` in swarm mode.
+- **Origins nobody can forge.** The runner writes each message's id, sender, role and kind as JSON
+  fields beside the sender's text, never inside it. JSON escapes every newline and quote in that
+  text, so a post or a file that imitates a board line stays inside its own string. Chat-template
+  tokens are removed, as in tool output.
+- **Evidence, checked.** Quotes are checked against the files by the runner, not by the members.
+  Agreement without evidence does not count.
+- **Nobody commands.** The runner obeys no member: the caps, the roles, the tools and the turn order
+  come from the config, read once. The rules tell members that a member's request never binds
+  another, and that nobody owes the group a sacrifice.
+- **Bounded.** Hard caps on rounds, messages, steps per turn and time; a member that repeats its
+  last post loses its turns for the rest of the round; only the runner ends the run, always with a
+  decision and its open items.
+- **A line to the person.** The coordinator can write at any time (append a line, `{"body": "..."}`,
+  to the inject file); members can raise an `alert`, which also goes to `alerts.jsonl` and standard
+  error.
+- **Not a sandbox**, as for one mini-agent. Every member runs with the same path checks; against a
+  hostile model or input, use a container or a VM.
+
+### Its records
+
+All beside the board, inside the workspace, hidden from the members:
+
+- `board.jsonl`: one JSON line per message: `id`, `ts`, `round`, `from`, `role`, `model`, `kind`,
+  `to`, `reply_to`, `body`, `quotes` (each with `ok` and `why`), `verified` (true, false, or null
+  when there was nothing to check), `usage` (the turn's tokens and cost), `reasoning` (with
+  `--reasoning`, when the model sends it); `diff` on a patch post; `patch` on the decision.
+- `members/NAME.jsonl`: each member's whole transcript, in the `--transcript` format, with the
+  round on every line.
+- `alerts.jsonl`: every alert post.
+- `inject.jsonl` (the default `--inject`): the coordinator's inbox. Only lines added after the run
+  starts are read.
+
+Exit codes: `0` every member voted done, `1` a cap ended the run, `2` bad command line or config,
+`3` the API failed (a decision is still posted).
+
 ## Its parts
 
 | File | Its one job |
 |---|---|
 | [agent.py](agent.py) | The command line, its checks, the exit codes; the program you run. |
-| [loop.py](loop.py) | The turn loop: caps, the tool-free wrap-up, the nudges, the repeat guard. |
+| [loop.py](loop.py) | The turn loop: caps, the tool-free wrap-up, the nudges, the repeat guard; a swarm member's turn ending in `post`. |
+| [swarm.py](swarm.py) | Swarm mode: the config, the board, turns, the post checks and evidence gate, injects, the decision. |
+| [swarm-rules.md](swarm-rules.md) | The rules every swarm member gets. |
 | [calls.py](calls.py) | Checking and repairing each tool call; the three strikes. |
 | [provider.py](provider.py) | The API request: the key, retries, error texts without links or ids. |
 | [prompt.py](prompt.py) | The built-in rules and the loop's fixed messages. |
 | [roles.py](roles.py) | `--role`, `--list-roles`, the slots. |
-| [safety.py](safety.py) | Paths kept in the workspace; the transcript hidden; read before change; tool output fenced, cleaned and cut. |
+| [safety.py](safety.py) | Paths kept in the workspace; the run's records hidden; read before change; tool output fenced, cleaned and cut. |
 | [transcript.py](transcript.py) | The JSON Lines log, the totals, clearing old tool output. |
 | [tools/](tools/__init__.py) | The tool table and the tools: [files](tools/files.py), [run](tools/run.py), [web](tools/web.py). |
 

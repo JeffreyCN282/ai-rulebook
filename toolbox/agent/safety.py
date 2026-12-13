@@ -2,8 +2,9 @@
 
 - Folder keeps paths inside the workspace: '..', control characters and network or device paths
   are refused, and the real path (links, junctions and short names followed) must be inside. It
-  also hides the run's own transcript, and remembers which files the model has read, so that it
-  never changes a file it has not seen (or one that changed since).
+  also hides the run's own records (the transcript; a swarm's board and its folder of member
+  transcripts), and remembers which files the model has read, so that it never changes a file it
+  has not seen (or one that changed since).
 - fence() strips chat-template tokens from a tool's output, cuts it to size and marks it as data.
 - OPENER is the one HTTP opener: it follows no redirect on its own and keeps no cookies.
 
@@ -64,14 +65,16 @@ class Folder:
 
     def __init__(self, root):
         self.root = os.path.realpath(root)
-        self.hidden = set()  # real paths the tools act as if they did not exist (the transcript)
+        self.hidden = set()  # real paths the tools act as if they did not exist (the run's records)
         self.known = {}  # real path -> (size, mtime) of each file as the model last read or wrote it
 
     def hide(self, full):
-        self.hidden.add(os.path.normcase(full))
+        """Hide a file, or a folder with everything in it."""
+        self.hidden.add(os.path.normcase(full).rstrip("\\/"))
 
     def is_hidden(self, full):
-        return os.path.normcase(full) in self.hidden
+        path = os.path.normcase(full)
+        return any(path == hidden or path.startswith(hidden + os.sep) for hidden in self.hidden)
 
     @staticmethod
     def stamp(full):

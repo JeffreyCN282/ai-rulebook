@@ -8,6 +8,11 @@ It stops when the model answers without a tool call, or at a cap:
 - the same call (tool and arguments) 20 times (RepeatGuard).
 A reply that announces an action without taking it ("I will read...") gets a short nudge, at most
 twice; after that the reply is taken as the answer.
+
+With a `finish` (swarm mode, swarm.py), a turn ends with a call to the finish tool instead (a
+member's `post`): finish.take() checks each such call and sets finish.over once the turn is over.
+A reply without a tool call is reminded to make that call, and the step cap's last request offers
+only the finish tool.
 """
 import json
 import sys
@@ -47,16 +52,17 @@ class RepeatGuard:
         return any(count >= self.STOP for count in self.counts.values())
 
 
-def run_loop(args, toolset, messages, transcript, totals):
+def run_loop(args, toolset, messages, transcript, totals, finish=None):
     """Run until an answer or a cap. Returns (exit code, why it stopped, the text to print or None)."""
     deadline = time.monotonic() + args.max_seconds
     seen_ids, guard, strikes, nudges = set(), RepeatGuard(), calls.Strikes(), 0
+    offered = toolset.offered() + (finish.specs if finish else [])
     for step in range(1, args.max_steps + 1):
         if time.monotonic() >= deadline:
             reason = f"the time cap ({args.max_seconds:g} s) was hit"
-            return CAP_HIT, reason, prompt.FALLBACK.format(reason)
+            return CAP_HIT, reason, None if finish else prompt.FALLBACK.format(reason)
         clear_old_results(messages)
-        answer = provider.ask_with_retries(args, messages, toolset.offered(), deadline)
+        answer = provider.ask_with_retries(args, messages, offered, deadline)
         totals.steps = step
         totals.add_usage(answer.get("usage"))
         message = provider.first_message(answer)
@@ -73,14 +79,19 @@ def run_loop(args, toolset, messages, transcript, totals):
         transcript.write(step, kept, **extra)
         if not tool_calls:
             text = message.get("content") or ""
-            if nudges < NUDGES and prompt.ANNOUNCES.search(text):
+            if nudges < NUDGES and (finish or prompt.ANNOUNCES.search(text)):
                 nudges += 1
-                messages.append({"role": "user", "content": prompt.NUDGE})
+                messages.append({"role": "user", "content": finish.nudge if finish else prompt.NUDGE})
                 transcript.write(step, messages[-1])
                 continue
-            return ANSWERED, "answered", text
+            return (CAP_HIT, f"no {finish.name} after {NUDGES} reminders", None) if finish else (ANSWERED, "answered", text)
         valid = 0
         for call in tool_calls:  # every call gets exactly one tool result, errors included
+            if finish and (finish.over or call["function"].get("name") == finish.name):
+                valid += 1
+                messages.append({"role": "tool", "tool_call_id": call["id"], "content": finish.take(call, message)})
+                transcript.write(step, messages[-1], tool=finish.name, arguments=call["function"].get("arguments"))
+                continue
             try:
                 name, arguments = calls.check_call(toolset, call)
             except Refused as refusal:
@@ -93,28 +104,42 @@ def run_loop(args, toolset, messages, transcript, totals):
                 show(step, call, result)
             messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})
             transcript.write(step, messages[-1], tool=name, arguments=arguments, result_bytes=len(result.encode("utf-8")))
+        if finish and finish.over:
+            return ANSWERED, "posted", None
         if strikes.turn(valid):
             return CAP_HIT, f"{calls.STRIKES} turns in a row without a valid tool call", None
         if guard.must_stop():
             return CAP_HIT, f"the same call was made {RepeatGuard.STOP} times", None
     reason = f"the step cap ({args.max_steps}) was hit"
-    return CAP_HIT, reason, wrap_up(args, messages, transcript, totals, deadline) or prompt.FALLBACK.format(reason)
+    text = wrap_up(args, messages, transcript, totals, deadline, finish)
+    if finish:
+        return (ANSWERED, "posted at the step cap", None) if finish.over else (CAP_HIT, reason, None)
+    return CAP_HIT, reason, text or prompt.FALLBACK.format(reason)
 
 
-def wrap_up(args, messages, transcript, totals, deadline):
-    """One last request with no tools offered, for a final answer; None if it fails."""
-    messages.append({"role": "user", "content": prompt.WRAP_UP})
-    transcript.write(args.max_steps + 1, messages[-1])
+def wrap_up(args, messages, transcript, totals, deadline, finish=None):
+    """One last request: no tools offered (or only the finish tool), for a final answer; None if it fails."""
+    step = args.max_steps + 1
+    messages.append({"role": "user", "content": finish.wrap_up if finish else prompt.WRAP_UP})
+    transcript.write(step, messages[-1])
     if deadline - time.monotonic() < 1:
         return None
     try:
-        answer = provider.ask_model(args, messages, None, min(provider.REQUEST_SECONDS, deadline - time.monotonic()))
+        answer = provider.ask_model(args, messages, finish.specs if finish else None,
+                                    min(provider.REQUEST_SECONDS, deadline - time.monotonic()))
         totals.add_usage(answer.get("usage"))
-        text = provider.first_message(answer).get("content")
+        message = provider.first_message(answer)
     except provider.ApiFailed:
         return None
-    transcript.write(args.max_steps + 1, {"role": "assistant", "content": text})
-    return text
+    kept = {"role": "assistant", "content": message.get("content")}
+    posts = calls.normalized_calls(message, step, set()) if finish else []
+    if posts:
+        kept["tool_calls"] = posts
+    transcript.write(step, kept)
+    for call in posts:  # only the finish tool was offered: any call is taken as one
+        messages.append({"role": "tool", "tool_call_id": call["id"], "content": finish.take(call, message)})
+        transcript.write(step, messages[-1], tool=finish.name, arguments=call["function"].get("arguments"))
+    return kept["content"]
 
 
 def show(step, call, result):

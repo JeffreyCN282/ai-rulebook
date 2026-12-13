@@ -187,7 +187,7 @@ and when not. It has its own exit codes, listed there.
 
 | Agent | What it does | Inputs | Outputs | Changes |
 |---|---|---|---|---|
-| [mini-agent](agent/README.md) | Runs a task or a rulebook role with any model behind an OpenAI-compatible chat API (OpenRouter by default), with tools confined to one folder: list, read and search; only when allowed, write and edit files, run named programs without a shell, read public web pages. | `--model`, a key file or variable, a task or `--role`, `--workspace` | the model's answer; a summary line on standard error | only with `--allow-write`: files in the workspace; the `--transcript` file |
+| [mini-agent](agent/README.md) | Runs a task or a rulebook role with any model behind an OpenAI-compatible chat API (OpenRouter by default), with tools confined to one folder: list, read and search; only when allowed, write and edit files, run named programs without a shell, read public web pages. Its swarm mode (`swarm.py`, off by default) runs a few such agents on one task, on one shared board, with evidence-checked posts and a coordinator who can write in. | `--model`, a key file or variable, a task or `--role`, `--workspace` | the model's answer; a summary line on standard error | only with `--allow-write`: files in the workspace; the `--transcript` file |
 
 ## Exit codes
 
