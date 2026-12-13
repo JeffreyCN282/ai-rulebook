@@ -7,6 +7,8 @@
 #   recipes/pre-push.sh origin/main...HEAD              an explicit git range
 #   WORDS=~/private-words.txt recipes/pre-push.sh       your private words list too
 #   recipes/pre-push.sh --then-push origin my-branch    scan, then `git push origin my-branch` if clean
+#   recipes/pre-push.sh --first-push                    a repository's FIRST push (or going public):
+#                                                       every line any commit on any branch or tag added
 #
 # The range: by default merge-base(BASE, HEAD)..HEAD, the lines the branch adds over the newest base
 # commit it contains. It prints the range it scanned. If HEAD merged in commits BASE does not have
@@ -23,15 +25,16 @@ PYTHON=${PYTHON:-$(command -v python3 || command -v python)}
 run_piece() { name=$1; shift; "$PYTHON" "$HERE/components/$name.py" "$@"; }
 fail() { echo "pre-push: $*" >&2; exit 2; }
 
-BASE=origin/main RANGE="" FETCH="" PUSH_REMOTE="" PUSH_REFS=""
+BASE=origin/main RANGE="" FETCH="" FIRST="" PUSH_REMOTE="" PUSH_REFS=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --base) [ $# -ge 2 ] || fail "--base needs a ref"; BASE=$2; shift 2 ;;
         --fetch) FETCH=1; shift ;;
+        --first-push) FIRST=1; shift ;;
         --then-push)
             [ $# -ge 3 ] || fail "--then-push needs a remote and at least one ref"
             PUSH_REMOTE=$2; shift 2; PUSH_REFS="$*"; break ;;
-        -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         --*) fail "unknown option $1 (see --help)" ;;
         *..*) RANGE=$1; shift ;;
         *) shift ;;   # a git hook's remote name and URL
@@ -41,11 +44,19 @@ done
 if [ -n "${WORDS:-}" ] && [ ! -r "$WORDS" ]; then
     fail "the WORDS file '$WORDS' does not exist or cannot be read; nothing was scanned"
 fi
+if [ -n "$FIRST" ] && { [ -n "$RANGE" ] || [ -n "$FETCH" ]; }; then
+    fail "--first-push scans the whole history; it takes no range and no --fetch"
+fi
 if [ -n "$FETCH" ]; then
     case "$BASE" in */*) ;; *) fail "--fetch needs a base like origin/main, not '$BASE'" ;; esac
     git fetch --quiet "${BASE%%/*}" "${BASE#*/}" || fail "could not fetch $BASE"
 fi
-if [ -z "$RANGE" ]; then
+if [ -n "$FIRST" ]; then
+    # Before the first push, everything the remote will receive is new: every commit, including
+    # lines a later commit deleted (they stay in every clone).
+    COUNT=$(git rev-list --count --all) || fail "git rev-list failed"
+    echo "pre-push: first push: scanning every line any commit added ($COUNT commit(s), all branches and tags)" >&2
+elif [ -z "$RANGE" ]; then
     FORK=$(git merge-base "$BASE" HEAD) || fail "no merge base between $BASE and HEAD (is $BASE fetched?)"
     RANGE="$FORK..HEAD"
     COUNT=$(git rev-list --count "$RANGE") || fail "git rev-list failed"
@@ -65,10 +76,11 @@ fi
 
 status=0
 for SCANNER in scan-for-secrets scan-control-chars; do
+    if [ -n "$FIRST" ]; then set -- --history; else set -- --diff "$RANGE"; fi
     if [ "$SCANNER" = scan-for-secrets ]; then
-        run_piece "$SCANNER" --diff "$RANGE" --format text ${WORDS:+--words "$WORDS"}
+        run_piece "$SCANNER" "$@" --format text ${WORDS:+--words "$WORDS"}
     else
-        run_piece "$SCANNER" --diff "$RANGE" --format text
+        run_piece "$SCANNER" "$@" --format text
     fi
     code=$?
     case $code in
@@ -77,7 +89,8 @@ for SCANNER in scan-for-secrets scan-control-chars; do
         *) echo "pre-push: $SCANNER failed (exit code $code)" >&2; status=2 ;;
     esac
 done
-if [ $status -eq 1 ]; then echo "pre-push: something was found in $RANGE; nothing was pushed." >&2; fi
+WHAT=${RANGE:-the history}
+if [ $status -eq 1 ]; then echo "pre-push: something was found in $WHAT; nothing was pushed." >&2; fi
 if [ $status -eq 2 ]; then echo "pre-push: a scanner failed; the scan is incomplete, nothing was pushed." >&2; fi
 if [ $status -ne 0 ] || [ -z "$PUSH_REMOTE" ]; then exit $status; fi
 

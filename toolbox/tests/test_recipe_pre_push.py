@@ -62,6 +62,23 @@ class PrePush(unittest.TestCase):
         self.assertNotIn("nothing found", err + out)
         self.assertIn("does not exist", err)
 
+    def test_first_push_finds_what_a_later_commit_deleted(self):
+        # Today's tree and the branch's diff are clean; the history is not.
+        self.branch({"b.txt": f"zero{ZERO_WIDTH}width\n"})
+        self.repos.commit({"b.txt": "plain\n"}, "clean it", branch="topic")
+        code, _, err = run_recipe(self.repos.checkout)
+        self.assertEqual(code, 0, err)
+        code, out, err = run_recipe(self.repos.checkout, "--first-push")
+        self.assertEqual(code, 1, err)
+        self.assertIn(":b.txt:1:5: zero-width character U+200B", out)
+        self.assertIn("first push: scanning every line any commit added", err)
+        self.assertIn("something was found in the history", err)
+
+    def test_first_push_takes_no_range(self):
+        code, _, err = run_recipe(self.repos.checkout, "--first-push", "origin/main..HEAD")
+        self.assertEqual(code, 2)
+        self.assertIn("takes no range", err)
+
     def test_unknown_option_exits_2(self):
         code, _, err = run_recipe(self.repos.checkout, "--bogus")
         self.assertEqual(code, 2)

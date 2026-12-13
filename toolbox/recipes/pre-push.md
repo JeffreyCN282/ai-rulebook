@@ -4,7 +4,8 @@
 
 **Before a push, scan the lines the branch adds for secrets, private words and invisible
 characters. Read-only; exit 0 clean, 1 found, 2 usage or tool error. `--then-push REMOTE REF`
-pushes only when the scan was clean.**
+pushes only when the scan was clean. `--first-push` scans the whole history instead, before a
+repository's first push or before a private one goes public.**
 
 ## Why it exists
 
@@ -33,12 +34,14 @@ recipes/pre-push.sh --base upstream/develop --fetch  fetch the base first, then 
 recipes/pre-push.sh origin/develop...HEAD            an explicit range
 WORDS=private-words.txt recipes/pre-push.sh          your private words list too
 recipes/pre-push.sh --then-push origin my-branch     scan, then push only if clean
+recipes/pre-push.sh --first-push                     before the FIRST push, or going public: all history
 ```
 
 | Setting | What it does |
 |---|---|
 | `--base REF` | The base (default `origin/main`). The range is `merge-base(REF, HEAD)..HEAD`: what the branch adds over the newest base commit it contains, so a branch that merged its base in is judged on its own lines only. The recipe prints the range. |
 | `--fetch` | Fetch the base first. If HEAD merged in commits the base does not have, the recipe says so: a stale base would make the base's own lines look like the branch's. |
+| `--first-push` | Scan every line any commit ever added, on every branch and tag, instead of a range ([scan-for-secrets](../docs/scan-for-secrets.md) `--history`). Use it once before a repository's first push to a new host, and before a private repository is made public: a secret a later commit deleted is still in every clone. Takes no range and no `--fetch`. |
 | `RANGE` | A git range with `..` in it, instead of `--base`. Other arguments are ignored, so the recipe works as a git hook, where git passes the remote's name and URL. |
 | `WORDS` | A file of words that must never be pushed. A missing file is a one-line error and exit 2, never "nothing found". A finding names the list's line number, not the word. |
 | `--then-push REMOTE REF...` | After a clean scan, `git push REMOTE REF...`; nothing is pushed otherwise. Use this (or `pre-push.sh && git push`), never `pre-push.sh; git push`: with `;` a finding does not stop the push. |
@@ -94,6 +97,8 @@ command line or a tool error (a scanner or git failed, the `WORDS` file is missi
 - Patterns find known shapes. A secret with no recognisable shape (a plain random word used as a
   password) is not found; keep secrets out of the working tree in the first place.
 - It reads added lines only. A secret already on the base branch is not reported; scan the whole
-  tree once with `scan-for-secrets --git-files`.
+  tree once with `scan-for-secrets --git-files`, and the whole history once with `--first-push`.
+- `--first-push` leaves merge commits out: a line written only while resolving a merge conflict is
+  not seen. Scan such a merge with `RANGE` set to `<merge>^1..<merge>`.
 - A finding in a line you must keep (a test's fake token) is still a finding. Change the fake so it
   doesn't have a real token's shape, rather than teaching the scanner exceptions.
