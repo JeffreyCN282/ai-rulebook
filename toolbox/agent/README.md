@@ -347,6 +347,26 @@ few times often matches a group. So:
 - Keep it small: two or three members, two or three rounds. More members spend more tokens and
   distract each other.
 
+### What the first real tests showed
+
+Two real bugs in a large Rust desktop app, each given to a swarm and to one mini-agent alone (free
+and low-cost models, the same files):
+
+| | Swarm | One agent |
+|---|---|---|
+| A keyboard bug in a shared UI control (3 copies of one model) | right cause in round 1, fix written, reviewed, all done in round 4 | same cause and fix, proposed only |
+| A tool routing gap (two model families) | the reader mapped the code and caught 3 flaws in the fixer's draft; patch written in round 4 | same design, proposed only |
+| Tokens | about 3 times one agent's | 1 |
+
+- A swarm found nothing a single agent missed. Its gain was follow-through (the writer wrote the
+  fix; the single agents, though allowed to write, only proposed one) and a second reader catching
+  mistakes in the draft.
+- Both bugs had a second cause that every reader of the code missed, the swarms and the single
+  agents alike. A stronger agent found it only by running the real program with the first fix in.
+  A swarm's patch is a good first draft for that check, never a replacement for it.
+- The first run of the second test ended without a post: a post refused at the step cap was
+  promised a retry that never came. Test the runner on real work, not only on toy tasks.
+
 ### How a run goes
 
 1. The runner reads the config, copies the workspace's text files in memory (the start copy) and
