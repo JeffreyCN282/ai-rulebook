@@ -137,7 +137,7 @@ def main(argv=None):
         own = roles.read_text(args.system_file, "--system-file") if args.system_file else None
         task = args.task if args.task is not None else (
             roles.read_text(args.task_file, "--task-file") if args.task_file else prompt.DEFAULT_TASK)
-        messages = [{"role": "system", "content": prompt.build(brief, own)}, {"role": "user", "content": task}]
+        messages = [{"role": "system", "content": prompt.build(brief, own, args.allow_write)}, {"role": "user", "content": task}]
         transcript = Transcript(args.transcript)
         for message in messages:
             transcript.write(0, message)

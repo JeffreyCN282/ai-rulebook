@@ -9,8 +9,8 @@ and its quotes (each must really be in that file at those lines). Every member s
 an origin the runner wrote. The coordinator, a person, can add a message at any time through the
 --inject file; the next member answers it first. Only the runner ends a run: when every member
 votes done in the same round, or at a cap. Then it posts a decision: what was agreed, the writer's
-patch, the open items. The rules the members get: toolbox/agent/swarm-rules.md. The whole story:
-toolbox/agent/README.md, "Swarm mode".
+patch, the checks to make by running the program, the open items. The rules the members get:
+toolbox/agent/swarm-rules.md. The whole story: toolbox/agent/README.md, "Swarm mode".
 
 Usage
   swarm.py --config swarm.json --workspace ./src --key-file ~/.config/openrouter.key
@@ -53,12 +53,18 @@ RULES = os.path.join(HERE, "swarm-rules.md")
 KINDS = ("finding", "claim", "challenge", "answer", "patch", "review", "question", "alert", "done")
 EVIDENCE = ("claim", "challenge", "review")  # these count only with quotes the runner could verify
 NEEDS_REPLY = ("answer", "challenge", "review")  # these must name the message they answer
-POST_FIELDS = ("kind", "body", "to", "reply_to", "quotes")
+POST_FIELDS = ("kind", "body", "to", "reply_to", "quotes", "run_checks")
 QUOTE_FIELDS = ("file", "start_line", "end_line", "text")
 RUNNER_FIELDS = ("id", "ts", "round", "from", "role", "model", "verified", "usage", "reasoning", "origin")
 NAME = re.compile(r"[a-z][a-z0-9_-]{0,23}")
 RESERVED = ("all", "runner", "coordinator")
 BODY_CHARS, QUOTES, QUOTE_LINES, QUOTE_CHARS = 4000, 5, 40, 2000
+RUN_CHECKS, RUN_CHECK_CHARS = 5, 200
+NEAR = 5  # a quote's text found this many lines from where it was said to be gets a hint
+# The post limits in words, built from the numbers above: the post tool's description, the step
+# cap's last chance and swarm-rules.md (a test keeps the rules' copy equal) all say this sentence.
+LIMITS = (f"A post's body holds at most {BODY_CHARS} characters; it has at most {QUOTES} quotes, each at most "
+          f"{QUOTE_LINES} lines and {QUOTE_CHARS} characters.")
 CAPS = {"max_rounds": (3, 10), "max_messages": (25, 200), "max_steps": (8, 30)}  # default, most allowed
 MEMBERS = (2, 6)
 SHORT, DIFF_PROMPT, DIFF_KEEP = 200, 6000, 100_000
@@ -66,22 +72,29 @@ SHORT, DIFF_PROMPT, DIFF_KEEP = 200, 6000, 100_000
 POST_SPEC = {"type": "function", "function": {
     "name": "post",
     "description": "Post your one message of this turn to the board, where every member and the coordinator "
-                   "read it. Calling it ends your turn.",
+                   "read it. Calling it ends your turn. " + LIMITS,
     "parameters": {"type": "object", "required": ["kind", "body"], "properties": {
         "kind": {"type": "string", "enum": list(KINDS), "description": "what the message is (see the rules)"},
-        "body": {"type": "string", "description": "your message, the main point first; for done, why the task is done"},
+        "body": {"type": "string", "description": "your message, the main point first; for done, why the task is "
+                                                  f"done. At most {BODY_CHARS} characters"},
         "to": {"type": "string", "description": "'all' (the default), a member's name, or 'coordinator'"},
         "reply_to": {"type": "integer", "description": "the id of the board message you answer"},
         "quotes": {"type": "array", "description": "your evidence: exact lines of workspace files, copied from read_file "
-                                                   "without the line numbers", "items": {
+                                                   f"without the line numbers; at most {QUOTES}", "items": {
             "type": "object", "required": list(QUOTE_FIELDS), "properties": {
                 "file": {"type": "string", "description": "a file relative to the workspace"},
                 "start_line": {"type": "integer"}, "end_line": {"type": "integer"},
-                "text": {"type": "string", "description": "the exact text of those lines"}}}}}}}}
+                "text": {"type": "string", "description": f"the exact text of those lines, at most {QUOTE_LINES} "
+                                                          f"lines and {QUOTE_CHARS} characters"}}}},
+        "run_checks": {"type": "array", "items": {"type": "string"},
+                       "description": f"what reading the files cannot settle (state at run time, focus, platform, "
+                                      f"configuration, other programs), each a short check to make by running the "
+                                      f"program; at most {RUN_CHECKS}, {RUN_CHECK_CHARS} characters each"}}}}}
 
 NUDGE = "End your turn now: call `post` with your one message for the board."
+WARNING = "Two steps left in this turn: post soon; a short post beats no post."
 WRAP_UP = ("You have used all your steps for this turn. Call `post` now with what you found so far; "
-           "no other tool is open.")
+           "no other tool is open. " + LIMITS)
 
 
 def now():
@@ -287,13 +300,33 @@ def check_quote(folder, quote):
     want = "\n".join(flat(line) for line in wanted if line.strip())
     have = "\n".join(flat(line) for line in lines[quote["start_line"] - 1:quote["end_line"]])
     if not want or want not in have:
-        return False, f"the text is not at lines {quote['start_line']}-{quote['end_line']}"
+        why = f"the text is not at lines {quote['start_line']}-{quote['end_line']}"
+        found = where_is(want, [flat(line) for line in lines], quote["start_line"], quote["end_line"])
+        return False, why + (f"; the text is at lines {found[0]}-{found[1]}" if found else "")
     return True, ""
+
+
+def where_is(want, flat_lines, start, end):
+    """(first, last) line where the text really is: the nearest place within NEAR lines of start-end,
+    else its only place in the file; None when it is nowhere, or in several places far off. Only a
+    hint for the member: the quote still fails, nothing is fixed for it."""
+    if not want:
+        return None
+    whole, places, at, counted, line = "\n".join(flat_lines), [], 0, 0, 1
+    while (at := whole.find(want, at)) >= 0:
+        line += whole.count("\n", counted, at)  # counted once, however often a short text recurs
+        counted = at
+        places.append((line, line + want.count("\n")))
+        at += 1
+    near = [place for place in places if place[0] <= end + NEAR and place[1] >= start - NEAR]
+    if near:
+        return min(near, key=lambda place: abs(place[0] - start))
+    return places[0] if len(places) == 1 else None
 
 
 class Post:
     """The finish of one member's turn for loop.run_loop: takes `post` calls, keeps the accepted one."""
-    name, specs, nudge, wrap_up = "post", [POST_SPEC], NUDGE, WRAP_UP
+    name, specs, nudge, warning, wrap_up = "post", [POST_SPEC], NUDGE, WARNING, WRAP_UP
 
     def __init__(self, swarm, member, pending):
         self.swarm, self.member, self.pending = swarm, member, pending
@@ -426,7 +459,33 @@ class Swarm:
         if pending and reply_to not in pending:
             raise Refused(f"the coordinator's message #{pending[0]} waits for your answer: set reply_to to {pending[0]}")
         return {"kind": kind, "body": clean(body.strip()), "to": to, "reply_to": reply_to,
-                "quotes": self.check_quote_form(arguments.get("quotes"))}
+                "quotes": self.check_quote_form(arguments.get("quotes")),
+                "run_checks": self.check_run_checks(arguments.get("run_checks"))}
+
+    @staticmethod
+    def check_run_checks(items):
+        """The checks reading can't settle, as a list of short texts; [] when none were given."""
+        if items is None:
+            return []
+        if isinstance(items, str):  # a list sent as JSON text, or one check as plain text
+            try:
+                items = json.loads(items)
+            except ValueError:
+                items = [items]
+        if not isinstance(items, list) or len(items) > RUN_CHECKS:
+            raise Refused(f"run_checks must be a list of at most {RUN_CHECKS} short texts")
+        checked = []
+        for number, item in enumerate(items, 1):
+            if not isinstance(item, str) or not item.strip():
+                raise Refused(f"run_checks item {number} must be text")
+            item = " ".join(item.split())
+            if len(item) > RUN_CHECK_CHARS:
+                raise Refused(f"run_checks item {number} is {len(item)} characters; the most is {RUN_CHECK_CHARS}")
+            bad = hidden_character(item)
+            if bad:
+                raise Refused(f"run_checks item {number} holds a control or invisible character (U+{ord(bad):04X})")
+            checked.append(clean(item))
+        return checked
 
     @staticmethod
     def check_quote_form(quotes):
@@ -481,8 +540,11 @@ class Swarm:
         body = message["body"]
         item["body"] = body if whole or len(body) <= SHORT else body[:SHORT] + " [cut: older round]"
         if message.get("quotes"):
-            item["quotes"] = ([{key: quote[key] for key in (*QUOTE_FIELDS, "ok")} for quote in message["quotes"]]
+            item["quotes"] = ([{key: quote[key] for key in (*QUOTE_FIELDS, "ok", *(() if quote["ok"] else ("why",)))}
+                               for quote in message["quotes"]]
                               if whole else f"{len(message['quotes'])} quote(s), not shown: older round")
+        if message.get("run_checks"):
+            item["run_checks"] = message["run_checks"]
         if message.get("diff") and whole:
             item["diff"] = message["diff"][:DIFF_PROMPT] + ("\n[diff cut]" if len(message["diff"]) > DIFF_PROMPT else "")
         line = json.dumps(item, ensure_ascii=False)
@@ -514,6 +576,10 @@ class Swarm:
                 + f"\n\nYour turn: round {round_number} of {self.caps['max_rounds']}, turn {slot} of {len(self.order)} "
                   f"in this round; {self.board.counted()} of {self.caps['max_messages']} messages used; at most "
                   f"{self.caps['max_steps']} steps.")
+        # A member once wrote of its own earlier posts as another member's claims.
+        text += f"\nYou are {member['name']}: the posts from {member['name']} on the board are yours."
+        if member["write"]:
+            text += "\nYou are the writer. " + prompt.EDIT_FIRST
         if pending:
             text += (f"\nThe coordinator's message #{pending[0]} waits for an answer: answer it first, with reply_to "
                      f"{pending[0]}.")
@@ -561,6 +627,8 @@ class Swarm:
                  "verified": verified, "usage": dict(totals.usage), "steps": totals.steps}
         if post.get("unverified_why"):
             extra["unverified_why"] = post["unverified_why"]
+        if post["run_checks"]:  # only when given: boards without it read as before
+            extra["run_checks"] = post["run_checks"]
         if finish.reasoning:
             extra["reasoning"] = finish.reasoning
         if post["kind"] == "patch":
@@ -653,6 +721,12 @@ class Swarm:
         changed = len(re.findall(r"^\+\+\+ ", patch, re.M))
         lines.append(f"Patch: {changed} file(s) changed, in this message's patch field." if patch
                      else "Patch: no file changed.")
+        checks = {}  # what reading couldn't settle, once each, with who listed it first
+        for message in posts:
+            for item in message.get("run_checks") or ():
+                checks.setdefault(item.lower(), f"- {item} (#{message['id']} {message['from']})")
+        lines.append("Check by running:" if checks else "Check by running: none listed.")
+        lines += checks.values()
         open_items = [m for m in posts if m["kind"] in ("challenge", "question") and m["id"] not in answered]
         open_items += [m for m in posts if m.get("verified") is False]
         open_items += [m for m in self.board.messages if m["id"] in self.pending]

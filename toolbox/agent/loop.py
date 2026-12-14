@@ -11,8 +11,8 @@ twice; after that the reply is taken as the answer.
 
 With a `finish` (swarm mode, swarm.py), a turn ends with a call to the finish tool instead (a
 member's `post`): finish.take() checks each such call and sets finish.over once the turn is over.
-A reply without a tool call is reminded to make that call, and the step cap's last request offers
-only the finish tool.
+A reply without a tool call is reminded to make that call, a turn with two steps left gets
+finish.warning once, and the step cap's last request offers only the finish tool.
 """
 import json
 import sys
@@ -61,6 +61,10 @@ def run_loop(args, toolset, messages, transcript, totals, finish=None):
         if time.monotonic() >= deadline:
             reason = f"the time cap ({args.max_seconds:g} s) was hit"
             return CAP_HIT, reason, None if finish else prompt.FALLBACK.format(reason)
+        if finish and step > 1 and step == args.max_steps - 1:
+            # Two steps left, this one included: a member that read until the cap never posted.
+            messages.append({"role": "user", "content": finish.warning})
+            transcript.write(step, messages[-1])
         clear_old_results(messages)
         answer = provider.ask_with_retries(args, messages, offered, deadline)
         totals.steps = step

@@ -14,7 +14,9 @@ from unittest import mock
 
 from agent_testkit import AGENT_FOLDER, DATA, FAKE_KEY, AgentCase, final, tool_calls
 
-import swarm  # noqa: E402  (the agent's own part, on the path agent_testkit set)
+import prompt  # noqa: E402  (the agent's own parts, on the path agent_testkit set)
+import roles  # noqa: E402
+import swarm  # noqa: E402
 from safety import Folder  # noqa: E402
 
 SWARM = os.path.join(AGENT_FOLDER, "swarm.py")
@@ -113,10 +115,40 @@ class Schema(SwarmCase):
                 with self.assertRaises(swarm.Refused) as caught:
                     case.check_post(reader, arguments, [])
                 self.assertIn(expected, str(caught.exception))
+        refusals = {
+            "run_checks must be a list of at most 5": {"kind": "finding", "body": "x", "run_checks": ["c"] * 6},
+            "run_checks item 2 must be text": {"kind": "finding", "body": "x", "run_checks": ["c", 7]},
+            "run_checks item 1 is 201 characters; the most is 200": {"kind": "finding", "body": "x",
+                                                                     "run_checks": ["c" * 201]},
+        }
+        for expected, arguments in refusals.items():
+            with self.subTest(expected):
+                with self.assertRaises(swarm.Refused) as caught:
+                    case.check_post(reader, arguments, [])
+                self.assertIn(expected, str(caught.exception))
         repaired = case.check_post(writer, {"kind": "claim", "body": " x ", "quotes": json.dumps(
-            [{"file": "calc.py", "start_line": "2", "end_line": 2, "text": "return a - b"}])}, [])
+            [{"file": "calc.py", "start_line": "2", "end_line": 2, "text": "return a - b"}]),
+            "run_checks": "press  Enter in the running app"}, [])
         self.assertEqual(repaired["quotes"][0]["start_line"], 2)
         self.assertEqual(repaired["body"], "x")
+        self.assertEqual(repaired["run_checks"], ["press Enter in the running app"])  # one check as plain text
+        self.assertEqual(case.check_post(writer, {"kind": "finding", "body": "x"}, [])["run_checks"], [])
+
+    def test_the_post_limits_are_told_from_the_constants_in_the_rules_the_tool_and_the_last_chance(self):
+        flat = lambda text: " ".join(text.split())  # noqa: E731  the rules wrap their lines
+        for number in (swarm.BODY_CHARS, swarm.QUOTES, swarm.QUOTE_LINES, swarm.QUOTE_CHARS):
+            self.assertIn(str(number), swarm.LIMITS)
+        self.assertIn(flat(swarm.LIMITS), flat(roles.first_text_block(swarm.RULES)))
+        self.script(tool_calls(("read_file", {"path": "calc.py"})), post(kind="finding", body="read it"),
+                    post(kind="finding", body="ok"))
+        self.run_swarm(config=self.config(caps={"max_steps": 1}))
+        first = self.server.requests[0]["body"]
+        self.assertIn(flat(swarm.LIMITS), flat(first["messages"][0]["content"]))  # the rules, as sent
+        described = {tool["function"]["name"]: tool["function"]["description"] for tool in first["tools"]}
+        self.assertTrue(described["post"].endswith(swarm.LIMITS))
+        last_chance = self.server.requests[1]["body"]["messages"][-1]["content"]
+        self.assertTrue(last_chance.startswith("You have used all your steps"))
+        self.assertTrue(last_chance.endswith(swarm.LIMITS))
 
 
 class Evidence(SwarmCase):
@@ -154,6 +186,34 @@ class Evidence(SwarmCase):
         self.assertFalse(challenge["quotes"][0]["ok"])
         self.assertIn("#2 b (challenge): no it adds [unverified]", out)
         self.assertIn("#1 a (claim): add subtracts", out.split("Standing")[1])  # an unverified challenge doesn't count
+
+    def test_a_near_miss_quote_says_where_the_text_is_and_still_fails(self):
+        lines = [f"line {n}" for n in range(1, 31)]
+        lines[24], lines[9], lines[19] = "only_here()", "twice()", "twice()"
+        self.write(os.path.join(self.workspace, "long.py"), "\n".join(lines) + "\n")
+        folder = Folder(self.workspace)
+        quote = lambda file, start, end, text: {"file": file, "start_line": start, "end_line": end, "text": text}  # noqa: E731
+        cases = {
+            "a closing line left out of the range": (quote("calc.py", 5, 5, "def main():\n    print(add(2, 2))"),
+                                                     "the text is not at lines 5-5; the text is at lines 5-6"),
+            "a line off": (quote("calc.py", 3, 3, "return a - b"),
+                           "the text is not at lines 3-3; the text is at lines 2-2"),
+            "far off, once in the file": (quote("long.py", 2, 2, "only_here()"),
+                                          "the text is not at lines 2-2; the text is at lines 25-25"),
+            "far off, twice in the file": (quote("long.py", 2, 2, "twice()"), "the text is not at lines 2-2"),
+            "nowhere": (quote("calc.py", 2, 2, "return a + b"), "the text is not at lines 2-2"),
+        }
+        for name, (given, why) in cases.items():
+            with self.subTest(name):
+                self.assertEqual(swarm.check_quote(folder, given), (False, why))
+        self.script(post(kind="claim", body="main prints add", quotes=[
+                        quote("calc.py", 5, 5, "def main():\n    print(add(2, 2))")]),
+                    post(kind="finding", body="ok"))
+        _, _, _, board = self.run_swarm()
+        self.assertIs(board[0]["verified"], False)  # a hint, never a repair
+        self.assertEqual(board[0]["quotes"][0]["end_line"], 5)
+        shown = board_lines(self.server.requests[1])[0]["quotes"][0]
+        self.assertEqual((shown["ok"], shown["why"]), (False, "the text is not at lines 5-5; the text is at lines 5-6"))
 
     def test_a_claim_without_a_quote_is_unverified(self):
         self.script(post(kind="claim", body="trust me"), post(kind="finding", body="nothing to add"))
@@ -229,6 +289,22 @@ class Ending(SwarmCase):
         last = self.server.requests[1]["body"]
         self.assertEqual([tool["function"]["name"] for tool in last["tools"]], ["post"])
         self.assertIn("used all your steps", last["messages"][-1]["content"])
+
+    def test_two_steps_before_the_cap_a_member_is_warned_once(self):
+        self.script(tool_calls(("read_file", {"path": "calc.py"})), tool_calls(("list_dir", {})),
+                    tool_calls(("search", {"pattern": "add"})), post(kind="finding", body="add subtracts"),
+                    post(kind="finding", body="ok"))
+        code, _, _, board = self.run_swarm(config=self.config(caps={"max_steps": 4}))
+        self.assertEqual(code, 1)
+        self.assertEqual(self.posts(board), [("a", "finding"), ("b", "finding"), ("runner", "decision")])
+        warned = [[m["content"] for m in request["body"]["messages"] if m["role"] == "user"].count(swarm.WARNING)
+                  for request in self.server.requests]
+        self.assertEqual(warned, [0, 0, 1, 1, 0])  # from a's step 3 of 4 on, once; b posted at once
+        third = self.server.requests[2]["body"]
+        self.assertEqual(third["messages"][-1], {"role": "user", "content": swarm.WARNING})
+        self.assertIn("read_file", [tool["function"]["name"] for tool in third["tools"]])  # a warning, not the cap
+        self.assertIn("a short post beats no post", swarm.WARNING)
+        self.assertIn("A short post beats no post.", roles.first_text_block(swarm.RULES))
 
     def test_a_post_refused_at_the_step_cap_gets_its_one_more_try(self):
         self.script(tool_calls(("read_file", {"path": "calc.py"})),
@@ -368,6 +444,59 @@ class Guards(SwarmCase):
         self.assertIn("You are b, the skeptic. You read only", lines[0]["content"])
         self.assertIn("Try to disprove claims.", lines[0]["content"])
         self.assertTrue(self.server.requests[0]["body"]["reasoning"]["enabled"])
+
+
+class Lessons(SwarmCase):
+    """What the first real runs taught: each rule reaches the members, and the runner keeps its part."""
+
+    def turn_text(self, request):
+        return self.server.requests[request]["body"]["messages"][1]["content"]
+
+    def test_the_writer_is_told_to_edit_first_and_a_reader_is_not(self):
+        self.script(post(kind="finding", body="add subtracts"), post(kind="finding", body="ok"))
+        self.run_swarm()
+        self.assertIn("\nYou are the writer. " + prompt.EDIT_FIRST + "\n", self.turn_text(0))
+        self.assertNotIn(prompt.EDIT_FIRST, self.turn_text(1))
+        rules = " ".join(self.server.requests[1]["body"]["messages"][0]["content"].split())
+        self.assertIn("If you are the writer, the edited file is your deliverable. Once the cause is backed by "
+                      "evidence, edit first, then check. A fix only described, or promised for a later turn, does "
+                      "not count.", rules)
+
+    def test_each_member_is_told_its_own_posts_are_its_own(self):
+        self.script(post(kind="finding", body="add subtracts"), post(kind="finding", body="ok"))
+        self.run_swarm()
+        self.assertIn("\nYou are a: the posts from a on the board are yours.\n", self.turn_text(0))
+        self.assertIn("\nYou are b: the posts from b on the board are yours.\n", self.turn_text(1))
+
+    def test_the_rules_say_agreeing_means_a_done_vote_and_a_review_names_a_new_check(self):
+        self.script(post(kind="done", body="fixed"), post(kind="done", body="agreed"))
+        self.run_swarm()
+        rules = " ".join(self.server.requests[0]["body"]["messages"][0]["content"].split())
+        self.assertIn("If you agree and have nothing new, post done with your reason. A review must add a check "
+                      "nobody has posted yet, and name that check in its body", rules)
+
+    def test_checks_reading_cannot_settle_are_kept_shown_and_gathered_in_the_decision(self):
+        self.script(post(kind="finding", body="add subtracts", run_checks=["Press Enter on the box in the running app",
+                                                                            "check on Linux"]),
+                    post(kind="review", body="right, and the focus may move", reply_to=1, quotes=[
+                        {"file": "calc.py", "start_line": 2, "end_line": 2, "text": "return a - b"}],
+                        run_checks=json.dumps(["Check  on linux", "focus after a dialog closes"])),
+                    post(kind="done", body="nothing new"), post(kind="done", body="nothing new either"))
+        code, out, _, board = self.run_swarm(config=self.config(caps={"max_rounds": 2}))
+        self.assertEqual(code, 0)
+        self.assertEqual(board[0]["run_checks"], ["Press Enter on the box in the running app", "check on Linux"])
+        self.assertNotIn("run_checks", board[2])  # a post without them: the board line as before
+        self.assertEqual(board_lines(self.server.requests[1])[0]["run_checks"], board[0]["run_checks"])
+        self.assertIn("Patch: no file changed.\nCheck by running:\n"
+                      "- Press Enter on the box in the running app (#1 a)\n"
+                      "- check on Linux (#1 a)\n"
+                      "- focus after a dialog closes (#2 b)\n"
+                      "Open items: none.", out)
+
+    def test_a_decision_without_checks_says_none_were_listed(self):
+        self.script(post(kind="done", body="fixed"), post(kind="done", body="agreed"))
+        _, out, _, _ = self.run_swarm()
+        self.assertIn("Patch: no file changed.\nCheck by running: none listed.\nOpen items: none.", out)
 
 
 class CommandLine(SwarmCase):

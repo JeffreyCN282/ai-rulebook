@@ -31,6 +31,17 @@ class Run(AgentCase):
         self.assertEqual([t["function"]["name"] for t in self.server.requests[0]["body"]["tools"]],
                          ["list_dir", "read_file", "search", "write_file", "edit_file", "run", "fetch_url"])
 
+    def test_the_edit_first_rule_comes_only_with_write_tools(self):
+        self.script(final("ok"), final("ok"))
+        self.assertEqual(self.run_agent("--allow-write")[0], 0)
+        self.assertEqual(self.run_agent()[0], 0)
+        with_write, without = (request["body"]["messages"][0]["content"] for request in self.server.requests)
+        self.assertEqual(with_write, prompt.SAFETY + "\n\n" + prompt.WRITE_FIRST)
+        self.assertIn("make the edit first, then check it", with_write)
+        self.assertEqual(without, prompt.SAFETY)
+        self.assertEqual(prompt.build("a role", write=True),
+                         prompt.SAFETY + "\n\n" + prompt.WRITE_FIRST + "\n\nYour brief: the role you take on.\na role")
+
     def test_verbose_shows_each_call(self):
         self.script(tool_calls(("search", {"pattern": "hel+o"})), final("ok"))
         code, _, err = self.run_agent("--verbose")

@@ -72,6 +72,11 @@ Your final answer
 - If you changed something, describe the change, not the whole file again.
 - When you are done, answer without calling a tool."""
 
+# Only with write tools: in real runs, agents allowed to write proposed the fix and never wrote it.
+EDIT_FIRST = ("The edited file is the deliverable. Once the cause is backed by evidence, make the edit first, "
+              "then check it. A fix you only describe, or promise for later, does not count.")
+WRITE_FIRST = "You can change files\n- " + EDIT_FIRST  # swarm.py's writer gets EDIT_FIRST in its turn prompt
+
 DEFAULT_TASK = "Do the work your brief describes, then report."
 NUDGE = "Use the tool now: make the tool call instead of describing it. If you are done, give your final answer."
 WRAP_UP = ("You have reached the step limit. Do not call any tools. Give a final answer: what you did, "
@@ -81,9 +86,10 @@ FALLBACK = "The agent stopped ({}) before the model gave a final answer. The tra
 ANNOUNCES = re.compile(r"(?i)\b(I will|I'll|I am going to|I'm going to|let me|next,? I)\b")
 
 
-def build(role_brief=None, own_brief=None):
-    """The system prompt: the built-in rules, then the role's brief, then the user's own."""
-    text = SAFETY
+def build(role_brief=None, own_brief=None, write=False):
+    """The system prompt: the built-in rules (with the edit-first rule when write tools are on),
+    then the role's brief, then the user's own."""
+    text = SAFETY + ("\n\n" + WRITE_FIRST if write else "")
     if role_brief:
         text += "\n\nYour brief: the role you take on.\n" + role_brief
     if own_brief:

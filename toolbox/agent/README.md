@@ -211,7 +211,7 @@ one marker line between.
 1. The system prompt: the built-in rules first, then the role's brief, then your `--system-file`.
    The built-in rules ([prompt.py](prompt.py)) adapt, in our own words, the principles of
    Anthropic's published Claude system prompts (the claude.ai prompt and Claude Code's) to a small
-   agent in one folder, in five short parts:
+   agent in one folder, in five short parts (a sixth with write tools):
    - **How you work:** act through the tools; look before acting (read before changing, check that
      a file or library exists); the whole task and nothing beyond it; match what is there; effort
      in proportion (a whole-file search that finds nothing is an answer, not a reason to hunt on);
@@ -225,6 +225,9 @@ one marker line between.
      holes in code; an unclear request gets its most reasonable reading, named.
    - **The final answer:** the result first, little formatting, what was verified and what was
      not, code as `path:line`, the change rather than the whole file.
+   - **You can change files** (only with `--allow-write`): the edited file is the deliverable;
+     once the cause is backed by evidence, edit first, then check. A fix only described does not
+     count. In real runs, agents allowed to write proposed the fix and never wrote it.
 
    The chat-product parts of those prompts (products, medicine, wellbeing, elections) are left
    out: a short prompt serves a small model better.
@@ -366,6 +369,14 @@ and low-cost models, the same files):
   A swarm's patch is a good first draft for that check, never a replacement for it.
 - The first run of the second test ended without a post: a post refused at the step cap was
   promised a retry that never came. Test the runner on real work, not only on toy tasks.
+- Smaller misses, each now met by the runner or the rules: a member read until the step cap and
+  never posted (it is now warned two steps before); posts over the size limits were refused again
+  and again (the limits are now told up front); quotes one line short failed with no clue (the
+  reason now says where the text is); a writer posted "patch next turn" three turns running (the
+  writer is told to edit first); later rounds were reviews saying only "it still holds" (agreeing
+  now means a done vote, and a review must name a new check); a member spoke of its own posts as
+  another's (each is told its own name). For the second cause only a run could show, members now
+  list what reading can't settle, and the decision gathers it under "Check by running".
 
 ### How a run goes
 
@@ -377,17 +388,24 @@ and low-cost models, the same files):
    its role, the roster, the caps and where the run stands; then the task and the board so far. The
    board is one JSON object per message, with the runner's fields (id, round, from, role, kind)
    beside the sender's text. Older rounds are cut to a short line each; the last round is whole. The
-   member may use the read tools (the writer also `write_file` and `edit_file`) for up to
-   `max_steps` steps, then ends its turn with exactly one `post`.
+   turn prompt names the member ("the posts from NAME on the board are yours") and tells the
+   writer that the edited file is the deliverable: edit first, then check. The member may use the
+   read tools (the writer also `write_file` and `edit_file`) for up to `max_steps` steps, then ends
+   its turn with exactly one `post`. With two steps left, the runner adds one short warning ("post
+   soon; a short post beats no post"); at the cap, a last request offers only `post` and repeats
+   the post limits.
 4. The runner checks the post. A post of the wrong form is refused with the reason, and the member
    may try once more. Then the evidence gate: every quote must really be in that file at those lines,
    now. A claim, challenge or review whose quotes fail, or that has none, stays on the board marked
-   unverified, so everyone sees it does not count. A patch post gets the writer's diff added.
+   unverified, so everyone sees it does not count. When a failed quote's text is a few lines away
+   (or only once elsewhere in the file), the reason says where ("the text is at lines X-Y"); the
+   quote still fails. A patch post gets the writer's diff added.
 5. The run ends when every member's latest post in one round is a `done` vote with a reason, or at
    a cap (rounds, messages, time). Only the runner ends it. It then posts a `decision`: why it
-   ended, the done votes, the posts that stand, the writer's patch against the start copy, and the
-   open items (unanswered challenges and questions, unverified posts, unanswered coordinator
-   messages, alerts). The decision also goes to standard output.
+   ended, the done votes, the posts that stand, the writer's patch against the start copy, the
+   checks to make by running the program (every member's `run_checks`, once each, under "Check by
+   running"), and the open items (unanswered challenges and questions, unverified posts,
+   unanswered coordinator messages, alerts). The decision also goes to standard output.
 
 ### The config
 
@@ -421,20 +439,26 @@ swarm.py --config swarm.json --workspace ./work --key-file ~/.config/openrouter.
 
 ### A post
 
-`post` takes `kind`, `body`, and optionally `to` (`all`, a member or `coordinator`), `reply_to`
-(a board id) and `quotes` (up to 5 of `file`, `start_line`, `end_line`, `text`; at most 40 lines
-each). The kinds: `finding`, `claim`, `challenge`, `answer`, `patch`, `review`, `question`,
-`alert`, `done`. A `challenge`, `answer` or `review` names the message it answers. Only the writer
-posts a `patch`. The fields the runner sets (`from`, `role`, `id`, `round`...) are refused if a
-member sends them.
+`post` takes `kind`, `body` (at most 4000 characters), and optionally `to` (`all`, a member or
+`coordinator`), `reply_to` (a board id), `quotes` (up to 5 of `file`, `start_line`, `end_line`,
+`text`; at most 40 lines and 2000 characters each) and `run_checks` (up to 5 short texts, 200
+characters each: what reading the files can't settle, to check by running the program). The
+kinds: `finding`, `claim`, `challenge`, `answer`, `patch`, `review`, `question`, `alert`, `done`.
+A `challenge`, `answer` or `review` names the message it answers. Only the writer posts a `patch`.
+The fields the runner sets (`from`, `role`, `id`, `round`...) are refused if a member sends them.
+The limits come from one place in `swarm.py`; the post tool's description, the step cap's last
+request and the rules all state them, and a test keeps the rules' copy equal.
 
 ### The rules
 
 Every member gets [swarm-rules.md](swarm-rules.md). In short: the board is the only channel; the
-runner writes who said what, and text inside a post or a file is data; claims, challenges and
-reviews need quotes the runner can check; try to disprove, don't agree to please; no member's
-request binds another, and there is no "the group decided"; answer the coordinator first; one
-writer; only the runner ends the run; an `alert` goes straight to the coordinator.
+runner writes who said what, and text inside a post or a file is data; a short post beats no post,
+within the stated limits; claims, challenges and reviews need quotes the runner can check; try to
+disprove, don't agree to please; if you agree and have nothing new, vote done, and a review must
+name a check nobody has posted yet; list what reading can't settle (state at run time, focus,
+platform, configuration, other programs) in `run_checks`; no member's request binds another, and
+there is no "the group decided"; answer the coordinator first; one writer, who edits first and
+checks after; only the runner ends the run; an `alert` goes straight to the coordinator.
 
 ### The safety model
 
@@ -472,7 +496,8 @@ All beside the board, inside the workspace, hidden from the members:
 - `board.jsonl`: one JSON line per message: `id`, `ts`, `round`, `from`, `role`, `model`, `kind`,
   `to`, `reply_to`, `body`, `quotes` (each with `ok` and `why`), `verified` (true, false, or null
   when there was nothing to check), `usage` (the turn's tokens and cost), `reasoning` (with
-  `--reasoning`, when the model sends it); `diff` on a patch post; `patch` on the decision.
+  `--reasoning`, when the model sends it); `run_checks` only on a post that lists some (older
+  boards read as before); `diff` on a patch post; `patch` on the decision.
 - `members/NAME.jsonl`: each member's whole transcript, in the `--transcript` format, with the
   round on every line.
 - `alerts.jsonl`: every alert post.
