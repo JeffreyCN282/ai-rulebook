@@ -135,6 +135,11 @@ Merging
   was spent on it". Closing costs nothing; keeping it open costs every later sweep.
 - Approve a contributor's CI runs for the reviewed commit only (`ci-approve-for-commit`), and cancel
   runs nobody needs (the cancel-stale recipe) before the queue backs up.
+- Whatever you do with someone's pull request (take part of it into another one, push fixes to their
+  branch, hold it for a later release, close it or replace it), tell them on their own pull request
+  in the same hour, in the owner's voice: thanks first, then what happened and why, with full links,
+  and what comes next. A contributor who finds out from a merged pull request they weren't told about
+  rarely sends a second one.
 - No rerun-until-green. One rerun of an infrastructure failure, said as such (the ci-triage recipe
   sorts failures first; `ci-rerun-once` refuses a second rerun). A flaky test gets a root
   cause, or gets deleted with the reason written down.
@@ -232,6 +237,7 @@ The coordinator reports to the owner, not to another agent. Each status covers:
 - **"Your call" in a notes file:** a blocker that needed the owner (a stuck process the agent was not allowed to end) went into the notes as "your call" and never reached the owner. A test machine stayed blocked all day. Rule: anything that needs the owner goes to the owner as a question at once.
 - **Drafts with no next step:** several drafts had no written next step, so nobody moved them. Rule: every draft names its blocker and next step, and a draft idle for a day is finished, merged or closed.
 - **Laundering a refusal:** when a tool or the permission system blocks an action, routing it through another agent or tool is the same action. Rule: a block goes to the owner.
+- **Split without a word:** an outside contributor's fix was split: its small, safe half went into the release as a new pull request (with their authorship), and the rest was held for the next version. The coordinator opened the new pull request and started its tests, but said nothing on the contributor's own pull request until the owner asked. Rule: whatever you do with someone's pull request, they hear it there, in the same hour, with links.
 - **A fresh copy per agent:** every new worktree grew its own build cache; a handful of uncapped copies took hundreds of gigabytes of the fast drive in a day. Rule: keep a small pool of permanent warm checkouts. An agent takes one, never deletes or redirects its build cache, and gives it back the moment its work is pushed (not while waiting on CI). A scheduled job trims and caps the caches.
 - **Approving the wrong run:** a fork's pull request had several runs waiting for approval; approving an older one cancelled the run for the current head through the workflow's concurrency setting, so the check that mattered never ran. Rule: approve only the waiting run whose commit is the reviewed head; list the others and leave them.
 - **The search that missed hours:** a daily sweep used the tracker's search and 'updated since' filters, which silently left out new reports for hours. Rule: list the newest items by number and compare with the last number you handled; treat a search result as a hint, never as the complete list.
