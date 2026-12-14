@@ -342,8 +342,11 @@ few times often matches a group. So:
 
 - Use it for a small, checkable task where a second view pays: one member fixes, another tries to
   disprove the fix; two different model families looking at one bug.
-- Measure it against one mini-agent on the same task and the same token budget before you rely on
-  it. Keep it only where it wins.
+- Measure it against one mini-agent on the same task before you rely on it, and keep it only where
+  it wins. With paid models, compare at the same token budget. With free models, tokens cost
+  nothing, so compare on quality (right root cause, patch passes its test, fewer wrong claims) and
+  wall time; the limits that remain are the free tier's rate limits and a board that gets noisier
+  with each member.
 - Don't use it for bulk work (run several single agents instead), for anything a single agent
   already does well, or for anything private (every member's provider sees what it reads, as with
   one mini-agent).
