@@ -378,6 +378,23 @@ and low-cost models, the same files):
   another's (each is told its own name). For the second cause only a run could show, members now
   list what reading can't settle, and the decision gathers it under "Check by running".
 
+The same two tests rerun with those changes (same files, models and caps):
+
+| | First test, before / after | Second test, before / after |
+|---|---|---|
+| Rounds | 4 / 3 (all agreed) | 4 / 4 (cap, no full agreement either time) |
+| Turns that ended without a post | 1 / 0 | 0 / 0 |
+| Posts refused | 8 / 2 | 8 / 1 |
+| First patch | round 1 / round 1 | round 4 / round 1 |
+| Input tokens | 2.36M / 2.02M | 2.75M / 1.95M |
+
+- The patch got better too: the first test's fix now kept the pointer's click, as the verified fix did.
+- "Check by running" was the most useful change. In the second test the members listed every
+  point the stronger agent later had to settle; in the first they asked for the very run that
+  exposed the second cause, though they still could not see the cause itself.
+- Still weak: quotes with wrong line numbers did not drop, and a pair that can't run anything kept
+  repeating "needs a run" instead of voting done.
+
 ### How a run goes
 
 1. The runner reads the config, copies the workspace's text files in memory (the start copy) and
