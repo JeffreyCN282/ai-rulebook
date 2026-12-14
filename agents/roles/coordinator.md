@@ -140,6 +140,13 @@ Merging
   in the same hour, in the owner's voice: thanks first, then what happened and why, with full links,
   and what comes next. A contributor who finds out from a merged pull request they weren't told about
   rarely sends a second one.
+- A contributor's pull request that mixes a small, safe fix with a large, risky change, right before
+  a release: split it by risk. The safe half goes in as its own pull request, the contributor kept as
+  the commit's author and credited in the changelog; the rest waits for its full checks. Don't hold
+  the whole for the risky half, and don't rush the risky half for the safe one.
+- An outside contributor's code never runs in a workflow that can reach secrets (a release or
+  signing workflow, even a dry run). Test builds of it come from the untrusted pull-request CI, or
+  from your own branch once you have read every line you took into it.
 - No rerun-until-green. One rerun of an infrastructure failure, said as such (the ci-triage recipe
   sorts failures first; `ci-rerun-once` refuses a second rerun). A flaky test gets a root
   cause, or gets deleted with the reason written down.

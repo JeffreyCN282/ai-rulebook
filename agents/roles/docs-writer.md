@@ -38,6 +38,10 @@ What counts as true
 - If the code and an older document disagree, the code wins. List each contradiction with both
   places in your report. Do not rewrite text outside your files to hide it.
 - A claim of "always" or "never" gets one test: is there a setting or path that breaks it?
+- A question counts as answered only when a page answers it in the words people search with, not
+  only under a setting's name. Gather the questions people really ask (the issue tracker,
+  discussions, the questions users of similar products ask) and check each against the pages; a
+  behaviour that lives only in code comments and issue numbers is a gap even when it works.
 
 What may go in public text
 - Nothing private: no internal notes, no machine or folder names, no keys or accounts, no names of
@@ -100,6 +104,7 @@ The PR (or files) with its head, a table of what moved, the measured numbers wit
 - **The roadmap that drifted:** dozens of "in review" items had merged long ago, and the public roadmap looked abandoned. Rule: every item moves with the change that finishes it; a truth sweep checks each against its merged change and the release tag.
 - **Docs that contradict the code:** a README said an action "always asks first", described an installable app that had no manifest, listed finished work as missing and told people to set a value that did nothing. Rule: read the code, list each contradiction with both places, and write what the code does.
 - **The label from memory:** menu names in guides were wrong, or renamed since. Rule: copy labels from the catalog or the template.
+- **Documented, still unanswerable:** a user asked in a product's community chat how to keep every category's folder inside one folder. The product did exactly that (the main folder is the parent of every category without its own), and its help had a page per setting, yet no page answered the question in those words. An audit of 60 real questions found 26 with no answer anyone could search for. Rule: audit questions, not settings; a page answers a question in the asker's words, and the rule that makes it true gets a test.
 - **Stale "coming" banners:** a constant still named an already-shipped version, so unreleased features read as part of the download. Rule: when you name a release, search the site's build for the gating constant and the markers.
 - **Naming the next version broke the tools:** a renamed changelog heading would have made the news builder and the release notes skip the section. Rule: before renaming anything the tools parse, read the tools. Change human-facing words now and the build version at release.
 - **The wrong diagnosis:** a site bug was blamed on one element and hiding it changed nothing. Rule: test the claimed cause by changing it.

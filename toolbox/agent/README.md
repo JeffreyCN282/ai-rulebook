@@ -398,6 +398,28 @@ The same two tests rerun with those changes (same files, models and caps):
 - Still weak: quotes with wrong line numbers did not drop, and a pair that can't run anything kept
   repeating "needs a run" instead of voting done.
 
+Review-only swarms (tracer, reviewer, skeptic; no writer) on seven real pull requests from one new
+contributor, five rounds of configuration in one night:
+
+| Run | Members | What happened |
+|---|---|---|
+| 1, 2 | three free models from three families | one provider answered HTTP 503 every time: all seven ended in round 1 |
+| 3 | its member swapped | another provider rate-limited its free model (HTTP 429): all seven ended in round 1 |
+| 4 | three free models of one family | 12 to 25 minutes a pull request, every one at the round cap, no agreement; most posts unverified |
+| 5 | one low-cost model three times, 4 rounds, a posting example in each brief | 11 to 22 minutes, USD 0.61 for all seven; clear positions on five of seven (merge, merge after one change, changes needed); still no done votes |
+
+- Free models are free, not available. Check every member's model with one small request before
+  starting a batch, and plan a second family for each seat.
+- Most refusals were form, not substance: quotes sent as text instead of a list (6), bodies over the
+  limit (5), check items over the limit (3), a review without the message it answers (2). An exact,
+  valid example of a post in each brief is cheaper than any number of retries.
+- One model in every seat agrees with itself. Its members built on the first post they read, and a
+  skeptic of the same model rarely disproved anything. The runner, not the model, has to make the
+  looks independent (a blind first round) and the coverage complete (the runner tracking what each
+  verified quote has touched).
+- Nothing a swarm says about an outside pull request is a verdict until a person or a strong model
+  has checked each claim in the code.
+
 ### How a run goes
 
 1. The runner reads the config, copies the workspace's text files in memory (the start copy) and
