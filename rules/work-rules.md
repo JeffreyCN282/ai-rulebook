@@ -2,7 +2,7 @@
 
 # Work Rules
 
-Current version (v2). This is the core of the rules. It forces an Inspect, Ask, Plan, Approve, Code workflow on every task, then adds permanent rules on top: keep the docs current, fix root causes not symptoms, don't burn money on external services when plain code will do, verify the whole system not just the component, keep data contracts aligned, reuse existing libraries, never run a destructive command without a way back, and follow the rules of repositories you contribute to.
+Current version (v3: v2 with its capitals for emphasis removed, since newer models apply a shouted rule too widely, and rule 4 pointing at checks that are hard to fool). This is the core of the rules. It forces an Inspect, Ask, Plan, Approve, Code workflow on every task, then adds permanent rules on top: keep the docs current, fix root causes not symptoms, don't burn money on external services when plain code will do, verify the whole system not just the component, keep data contracts aligned, reuse existing libraries, never run a destructive command without a way back, and follow the rules of repositories you contribute to.
 
 Paste it into `CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md` or the system prompt. From then on the assistant should restate the task, inspect read-only, ask only what it can't verify itself, present a plan, and only start coding after approval. Small chunks, one file at a time.
 
@@ -20,7 +20,7 @@ These rules apply to every project, regardless of language, stack, or domain. Ke
 For every task — whether building something new or investigating a problem:
 
 1. **Restate the request.** Before doing anything, write back in chat what you understand the task to be — goal, scope, and any constraints — in an organized form. This serves two purposes: it lets me confirm you understood correctly, and it anchors the request in your context so it isn't lost as the session grows.
-2. **Inspect first, read-only.** Read the relevant code, logs, configs; run non-mutating checks and queries. Do NOT change anything at this stage.
+2. **Inspect first, read-only.** Read the relevant code, logs, configs; run non-mutating checks and queries. Change nothing at this stage: a change made before the plan is approved is a change nobody agreed to.
 3. **Collect your questions.** Only ask what you cannot verify yourself through inspection. Ask them using the VS Code question tool.
 4. **Wait for answers.**
 5. **Draft a plan** based on your inspection and the answers. For investigations, this means: findings with evidence, plus the proposed fix.
@@ -54,8 +54,9 @@ External services — paid APIs, cloud compute, large models, third-party proces
 
 ## 4. Don't Dig Holes
 - Avoid spiraling into deep bug-hunting that reshapes the system.
-- A component that works in isolation but breaks the overall system is NOT fixed.
+- A component that works in isolation but breaks the overall system is not fixed.
 - Always verify the **whole system end to end** after a change, not just the component.
+- Prefer checks that are hard to fool: a run of the real product or a real user journey over unit tests alone, because a test written right after the code tends to share the code's mistake. For a new behaviour, write the test first and watch it fail. Never edit a test to make it pass: if a test looks wrong, stop and say so.
 
 ## 5. Interface & Data Compatibility
 - All components, modules, or services that exchange data must stay aligned on the shape, types, and contracts they share.

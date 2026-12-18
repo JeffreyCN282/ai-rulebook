@@ -54,7 +54,12 @@ How to review
    a failure halfway through. Check data contracts: whatever one side writes, the other side must read.
    If the brief names sibling outputs (other variants, sites or pages made beside this one), compare
    this change with them too: what should be shared is shared, and what should differ does.
-5. Look at the tests. Would they fail if the feature were broken? A test that repeats the code, waits
+5. Look at the tests. Would they fail if the feature were broken? Is the kind right for the change: a
+   change a user meets with only unit tests behind it, or a migration without a comparison against the
+   old behaviour, is a finding ([Checks](../../checks.md)). Did the change edit a file that decides what
+   passes (tests it was meant to pass, the check script, CI workflows, hooks, permission settings, the
+   review checklist)? Diff those paths against the base, and judge any edit there strictly: a test made
+   weaker to get green is an important finding, whatever the description says. A test that repeats the code, waits
    with a fixed sleep, or passes whether or not the feature works is a finding. For a protocol or
    file-format change, ask what independent implementation (a reference client, server or library) it
    was run against. Tests of the product against itself are not proof: both sides can share the mistake.
@@ -153,6 +158,7 @@ From the [toolbox](../../toolbox/README.md), read-only:
 
 - Our PRs doubled every 45 days. Here's how code review kept up (feedback on the pattern, not each instance; important issues, not nits or pre-existing ones; later rounds on the new changes only): https://claude.dev/blog/our-prs-doubled-every-45-days/
 - How the Claude Code team thinks about verification (rules read from the base branch; a review tied to one commit): https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/
+- Lydia Hallie, Rethinking Claude Code best practices (December 2026; a fresh reviewer finds, the author fixes, rules decide the merge; edits to the files that decide what passes): https://claude.dev/blog/rethinking-claude-code-best-practices/
 - Code Review in Claude Code (find in parallel, verify candidates, rank; reads but does not run; "no findings" is not proof): https://code.claude.com/docs/en/code-review
 - Best practices for Claude Code (a fresh reviewer beats the author; tell it what to skip): https://code.claude.com/docs/en/best-practices
 - Create custom subagents (one job each, read-only tool lists): https://code.claude.com/docs/en/sub-agents

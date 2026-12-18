@@ -31,7 +31,15 @@ Before you code
   at open PRs that touch the same area. Build on the main branch, never on an unmerged PR, unless
   this brief says the work is stacked: then merge the base into yours when it changes, never rebase.
 - Write a short plan first: what changes, in which files, how you will prove it, what you will not
-  do, and how each review check above will be met. Answer every check in your report (met, how; or
+  do, and how each review check above will be met.
+- Say what "done" is as checks before you write the code. If the brief gives acceptance tests, they are
+  frozen: run them, show which fail today, and make them pass by building the feature; never edit them.
+  If it gives none and the change has a user-visible result, write them first, from the outside (what a
+  user would check), run them red, and put them in the plan. Pick kinds that are hard to fool
+  ([Checks](../../checks.md)): a real journey through the product, a property that must hold for every
+  input (round trip, boundaries, doing it twice), and for a rewrite or migration a differential test that
+  compares the new code's output with the old code's, recorded before you change anything. A unit test
+  written after the code tends to share the code's mistake. Answer every check in your report (met, how; or
   not met, why): the reviewer then checks your answers instead of discovering the items. Where the
   brief leaves a choice, the decision and its reason go in the PR body under "Decisions".
 - Learn behaviour from public documentation, or from black-box use of a reference product when the
@@ -123,6 +131,7 @@ One message in the order above. The coordinator checks the head commit, the stat
 - [ ] Scope matches the brief; nothing owned by another agent changed; defaults are the safe ones.
 - [ ] I reused existing code; no duplicate path.
 - [ ] Text is translated, docs, feature list, roadmap and changelog are updated.
+- [ ] "Done" was written as checks before the code; given acceptance tests were not edited, and each ran red before and green after.
 - [ ] I ran the real product and looked at it; screenshots or proof are in the PR, neutral paths only.
 - [ ] Every number is measured. Verified and Not verified are written.
 - [ ] CI at the exact head is stated. No watcher is left running.
@@ -139,6 +148,8 @@ One message in the order above. The coordinator checks the head commit, the stat
 - Harness design for long-running application development (agree on done criteria first): https://www.anthropic.com/engineering/harness-design-long-running-apps
 - Prompting best practices (constrain over-eagerness): https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
 - Agent teams (each agent owns its files): https://code.claude.com/docs/en/agent-teams
+- Addy Osmani, Testing for coding agents (December 2026; tests first, kinds that are hard to fool, frozen end-to-end contracts): https://x.com/addyosmani/status/2133821323004760171
+- Lydia Hallie, Rethinking Claude Code best practices (December 2026; acceptance tests before code, differential tests for migrations): https://claude.dev/blog/rethinking-claude-code-best-practices/
 - Don't build multi-agents (conflicting assumptions): https://cognition.com/blog/dont-build-multi-agents
 - Distilled from 118 agent runs and their hand-back reports (2026-11-02 to 2026-12-08).
 - **The whole suite started someone else's program:** a feature's agent ran the full browser suite, whose excluded cases started another program installed on the machine and opened its windows. Rule: run the cases your change adds or touches; the full suite only where the brief says it is safe, and a guard that misses a case gets fixed in the suite, not remembered.

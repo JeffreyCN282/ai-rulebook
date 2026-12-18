@@ -52,8 +52,16 @@ project's overlay.
 7. **Check its report against the row's report format.** When something slips through (a revert, a
    follow-up fix, a bug report, a red main branch: the toolbox's
    [outcome-log](../toolbox/docs/outcome-log.md) finds them), fix the cause in this order: a design
-   change that removes the risk, a test or lint rule, a review-checklist line, and only then the row's
-   prose (or your overlay). Not only that one brief.
+   change that removes the risk, something enforced (a test, a lint rule, a permission rule, a hook, a
+   required CI job), a review-checklist line, and only then the row's prose (or your overlay). Not only
+   that one brief.
+
+**What a brief can't enforce.** A brief is a prompt: the agent follows it most of the time. What must
+hold every time (the tests it may not edit, the commands it may not run, the checks a merge needs) lives
+in the harness, the machine and the code host: see [Enforcement](../enforcement.md). Check what your
+agents' environment actually loads: some environments start a subagent without the project's
+permission rules or hooks, and then only CI and the review catch what they would have stopped. For what
+makes a check worth an agent's trust, see [Checks](../checks.md).
 
 **Tools.** Mechanical steps go through the [toolbox](../toolbox/README.md), not through model reading. A
 brief names the toolbox pieces and recipes the agent may run, and each row says at which step it uses

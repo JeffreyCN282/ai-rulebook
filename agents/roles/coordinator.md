@@ -52,6 +52,9 @@ Before you start an agent
   owner's data and machine, and whether the owner would want to be asked. Outside-scope work and changes to shared
   or community-owned work (every translation, a contributor's area) go to the owner before a PR.
 - Pick the row from this rulebook. If two fit, it's two agents.
+- When a request splits into several agents, list the split first (each task, its check, what it
+  waits on) and start them in that order. Never run two agents on the same files at once, and keep a
+  number you can actually review: more agents than you can check is work nobody checks.
 
 Writing the brief
 - Every brief starts from an issue filed with the project's issue templates (the request in the person's own words); open
@@ -75,6 +78,14 @@ Writing the brief
   ("everything except X", "only channels A and B"). Exceptions are the part most often misread. Put the
   same line in the brief.
 - Ask for the report format of its row. A report you can't check is a report you'll have to redo.
+- Write {DONE_WHEN} as a check the agent can run and must show the output of ("the check script passes,
+  including the tests in this folder"), not as a feeling. Name the files that decide what passes as off
+  limits, and say what to do when blocked: stop and say what blocks, never work around it. A report
+  that comes back without the check's output goes back to the agent.
+- Know what reaches the agent's environment. A brief is a prompt; permission rules, hooks and a sandbox
+  are what actually stop an action, and some environments start a subagent without the project's
+  rules or hooks. Where they don't load, CI and the review must catch what they would have stopped
+  ([Enforcement](../../enforcement.md)).
 - For a builder or fixer, fill {REVIEW_CHECKS} before any code: the checks-before-coding recipe turns the
   files the task will touch into the review checklist items they trigger. The first round answers them.
 - Name the toolbox pieces and recipes it may run, from its row. They run as dry runs; --apply on
@@ -293,5 +304,6 @@ The coordinator reports to the owner, not to another agent. Each status covers:
 - How we built our multi-agent research system (Anthropic): https://www.anthropic.com/engineering/multi-agent-research-system
 - Building effective agents (Anthropic): https://www.anthropic.com/engineering/building-effective-agents
 - Don't build multi-agents (Cognition): https://cognition.com/blog/dont-build-multi-agents
+- Lydia Hallie, Rethinking Claude Code best practices (December 2026; one coordinating session starts the others; done as a check; a report without the check output goes back; what a subagent's environment loads): https://claude.dev/blog/rethinking-claude-code-best-practices/
 - Live coding session with Boris Cherny and Jarred Sumner (every issue reproduced by an agent before a person reads it; a fixer and a reviewer in a loop; agent PRs as suggestions; hill climbing to a measured target): https://www.youtube.com/watch?v=DlTCu_pNDHE
 - Distilled from the coordinator's own decisions and corrections over about 1,070 agent runs (Oct to Dec 2026).

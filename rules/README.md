@@ -20,6 +20,9 @@ Standing rules (paste once, stays active all session):
 - [Standing autonomy](session-controls.md#standing-autonomy). The same as a standing mode, for repeatable high-volume work, with approval kept for what deserves it.
 - [Progress Check](session-controls.md#progress-check). Get a status update and todo list without it stopping.
 - [Self-Audit](session-controls.md#self-audit). Make it check everything it claims against the actual code.
+- [Tests first](session-controls.md#tests-first). Before a change, it writes the tests that say when it's done, shows which fail today, and stops for you to read them.
+- [Hand over a big task](session-controls.md#hand-over-a-big-task). A task prompt for a long run without you: what done looks like as a check, what's out of scope, what to do when blocked.
+- [Hard-rule audit](session-controls.md#hard-rule-audit). Sorts every "never" and "always" in your rules into what must be enforced and what can stay a sentence.
 
 I add prompts when they've held up across a few projects, not before.
 
@@ -52,6 +55,27 @@ about code, or about a pace where every task deserves a stop for approval.
 | 5. Data contracts aligned | Yes | Where data moves between tools (imports, feeds, forms, APIs) |
 | 6. Don't reinvent the wheel | Yes | Yes |
 | 7. A way back before anything destructive | Yes | Yes: a backup or export before a bulk edit, a migration or a theme switch |
+
+## Writing your own rules file
+
+The Work Rules are a starting point. Whatever you add to your rules file, these keep it working as
+models change (more in [Enforcement](../enforcement.md#rules-for-each-layer)):
+
+- **Only what the assistant can't see from the code.** The exact test command, a service used from
+  outside the repository, why a strange choice was made. No folder tours or stack descriptions: it reads
+  the code, and your description goes stale.
+- **Every rule says why.** "Use the auth helper in API routes, because it refreshes expired tokens" also
+  tells it where the helper isn't needed. A bare "always use the auth helper" gets applied everywhere.
+- **No capitals for emphasis.** IMPORTANT and MUST in capitals make a newer model apply the rule too
+  widely. Write a normal sentence.
+- **A "never" or "always" in prose is still the model's call.** If it truly can't be broken, make it a
+  permission rule, a hook or a CI check, and keep one plain sentence in the file so the assistant knows
+  why it's blocked. Decide with one question: if it goes wrong once, can you take it back?
+- **Anything a tool can check goes to the tool:** formatting, naming, imports.
+- **Re-read it at every model change.** Fixes for an older model's mistakes may now push a newer one off
+  track. Remove a rule and see whether the mistake comes back.
+
+The [Hard-rule audit](session-controls.md#hard-rule-audit) control does the sorting for you.
 
 ## The thinking behind them
 

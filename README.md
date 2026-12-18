@@ -31,11 +31,16 @@ Nothing here depends on a language, a framework or one tool. I use them with Cla
   model, with tools that cannot leave one folder, and takes on any row of the agents half. Your main
   agent checks its answer instead of doing the reading. Standard-library Python, any
   OpenAI-compatible model.
+- **Letting agents run for hours?** Two pages say what has to be in place first. [Checks](checks.md):
+  which tests an agent can't fool (the ladder from lint to end-to-end, property and differential tests),
+  and how to write them first and keep the agent from editing them. [Enforcement](enforcement.md): which
+  rules can stay sentences in a prompt and which need a permission rule, a hook, a sandbox, a separate
+  machine or a CI gate, decided by one question: can you take it back?
 - **Not writing code?** Websites, content, design, translation and operations use the same rules with a few swaps: [Beyond code](beyond-code.md).
 
 ## What the two halves agree on
 
-Both halves rest on the same [Principles](principles.md), kept on one page so they don't drift apart: restate and inspect first, done means evidence, the builder isn't the judge, judge sibling outputs against each other, fix the root cause, keep a way back, use the cheapest thing that works, and every miss becomes a rule.
+Both halves rest on the same [Principles](principles.md), kept on one page so they don't drift apart: restate and inspect first, done means evidence (from checks that are hard to fool), the builder isn't the judge, judge sibling outputs against each other, fix the root cause, keep a way back (and enforce what has none), use the cheapest thing that works, and every miss becomes a rule, enforced where it can be.
 
 ## Contributing
 

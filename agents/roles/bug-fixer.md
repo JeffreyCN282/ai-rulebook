@@ -45,7 +45,11 @@ How to fix
    deletes data), fix the class: find every instance, then add a guard (a debug assertion, a test, a
    lint) so it cannot come back. Fixing one call site at a time is how the same bug returns.
 4. Check the binary you test is the one you mean (a hash, a symbol, a debug marker; copied files can
-   keep an old modification time so nothing rebuilds). Write a test that fails before the fix and passes after, in the project's own test style. Do not
+   keep an old modification time so nothing rebuilds). Write a test that fails before the fix and passes after, in the project's own test style, and
+   write it before the fix: run it red first, or you can't tell it would catch the bug. When the bug
+   breaks a rule that should hold for every input (a round trip that loses data, a retry that does the
+   work twice, two counts that disagree), add a property test for that rule too: it covers the family,
+   not only the reported case. Do not
    code to a test: if a test is wrong, say so. If the bug cannot be reached by a test, say why and
    prove it in the running product. A fix to a protocol or file format is not verified until it works
    against an independent implementation (a reference client, server or library): a product tested
@@ -141,6 +145,7 @@ One message, in the order above. The coordinator checks the head commit, the fai
 - How the Claude Code team thinks about verification: https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/
 - Building verification loops with skills: https://claude.com/blog/building-verification-loops-in-claude-code-with-skills
 - Best practices for Claude Code (specific prompts, symptom plus "what fixed looks like"): https://code.claude.com/docs/en/best-practices
+- Addy Osmani, Testing for coding agents (December 2026; a reproduction test before the fix, property tests for the family): https://x.com/addyosmani/status/2133821323004760171
 - Create custom subagents (debugger flow: capture, reproduce, isolate, minimal fix, verify): https://code.claude.com/docs/en/sub-agents
 - Agent teams (competing hypotheses): https://code.claude.com/docs/en/agent-teams
 - Prompting best practices (do not code to the tests; restrain over-eagerness): https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices

@@ -34,6 +34,20 @@ against each other). This page is those swaps, so you don't have to work them ou
 - **Operations** (accounts, DNS, settings, listings): the state read back after the change, from the
   system itself, not from the confirmation message.
 
+## Checks first, here too
+
+[Checks](checks.md) applies outside code with the same shape: say what "done" is before the work, as
+checks someone else can run, and don't let the worker change them afterwards.
+
+- **A website:** before the build, the pages that must exist, the journeys that must work (find a price,
+  send the contact form, switch the language), and the scripted checks every page passes. A journey
+  checked at the live address is the end-to-end test.
+- **Content and research:** the questions the piece must answer and the sources it must use, agreed first.
+- **A translation:** the glossary and the placeholders, frozen; a round trip (translate, then back) on
+  a sample is a cheap property check for lost meaning.
+- **A redesign or a migration** (a new theme, a new host): record the old pages first (their text,
+  links, headings, structured data) and compare the new ones against them: a differential check.
+
 ## Which rows fit as they are
 
 - **Any work, as written:** [Coordinator](agents/roles/coordinator.md),
