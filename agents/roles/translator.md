@@ -57,8 +57,10 @@ How to work
 2. Run the translation tool for missing or changed rows only. Long runs go in the background, detached
    from your shell, and write nothing until the end: look for the output file, not the console. Watch
    the cost the tool prints. If it looks wrong, or you reach {BUDGET}, stop and report. Never retry in a loop.
-3. Some strings will fail the tool's own checks and stay in English. Count them per language and
-   report them. Never write "all translated" unless the count is zero.
+3. The run ends at zero missing rows in every language. A string that fails the tool's own checks is
+   not "left in English": read why it failed, fix the check if the check is wrong (with a test), rerun it
+   with the reason, and if the model still fails, write the row by hand (strongest model, marked as
+   machine-made) and name those rows in the PR. A translations PR with anything missing is not ready.
 4. The site and add-on tools may rewrite tracked data files (download counts, ratings) when an outside
    service is down, or sweep in unrelated missing texts. Revert the unrelated files before you commit,
    and say in the PR what else the tool translated.
@@ -77,7 +79,7 @@ Your place
 
 Report (your last message)
 - PR link and head commit, or the path of the plan.
-- Counts: rows added per area and per language; rows left in English; rows needing a person.
+- Counts: rows added per area and per language (missing after: zero everywhere); rows written by hand; rows needing a person.
 - The guard's and checks' real output (pasted), before and after any merge of the base branch.
 - Spot checks: which languages, which labels, what you saw.
 - Cost: exact where the tool printed it, "about" where you summed it.
