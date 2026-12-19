@@ -101,6 +101,7 @@ One message, in the order above. The coordinator checks the head commit, the fai
 
 ## Traps this role has hit
 
+- **The missing folder that existed:** two build scripts failed on Windows. The path in the error had two drive letters and a literal `%20` in place of a space. Both scripts had treated part of a file URL as a disk path. Rule: compare the failing path with the actual one before creating folders. Use the native file URL converter, rerun from a checkout with a space in its name and check where the files landed.
 - **Symptom fixed, class left alive:** a freeze came from a blocking call on the UI thread. It was fixed one call site per report over several weeks, each time moving one call off the thread. Rule: when the cause is a class, search for every instance, fix them together, and add a runtime check.
 - **Fix the default, not only the button:** a data-loss report showed a remembered "also delete files" tick plus a silent path when confirmation was off. Rule: trace every path that reaches the destructive call, make the safe state the default after load, and test the migration of old stored values.
 - **A reporter's diagnosis taken as fact:** a confident explanation was false once the code was read. Rule: treat it as a hypothesis, verify it in the code, say what you confirmed.

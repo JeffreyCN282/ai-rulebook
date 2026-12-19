@@ -79,6 +79,7 @@ rule you slipped on.
 
 ## Traps this role has hit
 
+- **The feed that passed offline:** after a build fix, all 16 pages built and every smoke check passed. The build log showed that two feeds failed to load. The checks covered the page shell, so a working feed was still unproved. Rule: when a build can use fallback data, check which source supplied the output. Look for an item unique to the test source in the rendered page. Report the shell and the feed separately.
 - **Tidy input, passing check:** a screen-reader name test passed with plain text; the one realistic address with `&` lost every ampersand. Rule: always include a realistic hostile input (query strings, long names, right-to-left), and quote the exact string seen.
 - **Two passes, one failure:** two changes were each tested alone, then merged; nobody ran the merge, and a proxy path broke. Rule: verify the merged result before release.
 - **No baseline:** a "fix" was verified on its own and nobody checked that the problem reproduced before. Rule: reproduce on the base version first, then the change, then the protection.
