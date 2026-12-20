@@ -150,7 +150,8 @@ Proof and report
   labelled as one.
 - Anything public (a commit, a pull request, a comment, a picture, a page) holds nothing private: no local
   paths, machine or account names, names of people who did not agree, private notes or observations,
-  secrets. Look at every image before it goes out. Security fixes stay vague in every public text: no
+  secrets. Look at every image before it goes out, also for what a running program shows on its own: a
+  server's location or country, a host name or address that names a region, a signed-in account. Security fixes stay vague in every public text: no
   what, where or how. With the toolbox, run the pre-push recipe before each push.
 - Clean up in a step that always runs, also when you fail or hand back early: quit what you started,
   close your windows, stop servers and watchers, finish or stop every background job you started (a
