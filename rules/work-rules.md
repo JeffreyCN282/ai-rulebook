@@ -43,6 +43,7 @@ When coding:
 ## 2. Fix the Root Cause, Not the Instance
 - When a bug appears, fix the underlying logic or process so it cannot recur.
 - Never hand-craft a one-off patch that only covers the current case.
+- **Re-run only what was reported.** Once the cause is fixed for everything made from now on, make again only the item the report names (the one line, clip, page or file) and show it. Every wider re-run (other items, a backfill of old work) is the user's decision: put it to them with its cost, measured on the one item and multiplied. Never assume a re-run is cheap.
 
 ## 3. Resource Efficiency (applies whenever a task relies on paid or heavy external services)
 External services — paid APIs, cloud compute, large models, third-party processing — cost money and add dependencies. Don't avoid them when they're the right tool, but always look for the leaner option first.

@@ -101,6 +101,7 @@ One message, in the order above. The coordinator checks the head commit, the fai
 
 ## Traps this role has hit
 
+- **One report, every output remade:** a reviewer reported one wrong line in one generated video; the fix was right, but the run then regenerated a few hundred outputs that had the same flaw, unasked, at nearly the cost of the first run, and with a new flaw in them. Rule: fix the cause for everything made from now on; re-run only the reported item; a wider re-run is the owner's decision, with its measured cost.
 - **Symptom fixed, class left alive:** a freeze came from a blocking call on the UI thread. It was fixed one call site per report over several weeks, each time moving one call off the thread. Rule: when the cause is a class, search for every instance, fix them together, and add a runtime check.
 - **Fix the default, not only the button:** a data-loss report showed a remembered "also delete files" tick plus a silent path when confirmation was off. Rule: trace every path that reaches the destructive call, make the safe state the default after load, and test the migration of old stored values.
 - **A reporter's diagnosis taken as fact:** a confident explanation was false once the code was read. Rule: treat it as a hypothesis, verify it in the code, say what you confirmed.
